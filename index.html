@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pt-BR" data-theme="light">
+<html lang="pt-BR" data-theme="dark">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -30,6 +30,14 @@
 
             <form id="loginForm" onsubmit="realizarLogin(event)">
                 <div class="form-group">
+                    <label for="perfilLogin">Tipo de acesso</label>
+                    <select id="perfilLogin" style="width: 100%; padding: 12px 14px; border: 1px solid var(--border-auth); border-radius: 10px; background: var(--input-bg); color: var(--text-main); font-size: 14px; outline: none;">
+                        <option value="paciente">Paciente (Acessar meu prontuário)</option>
+                        <option value="medico">Médico / Profissional de Saúde</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
                     <label for="cpfLogin">CPF</label>
                     <input type="text" id="cpfLogin" placeholder="000.000.000-00" maxlength="14" oninput="mascaraCPF(this)" required>
                 </div>
@@ -40,10 +48,6 @@
                         <input type="password" id="senhaLogin" placeholder="••••••••" required>
                         <button type="button" class="toggle-pass" onclick="mostrarSenha('senhaLogin', this)">
                             <span>Mostrar</span>
-                            <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2" fill="none">
-                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
-                                <circle cx="12" cy="12" r="3"></circle>
-                            </svg>
                         </button>
                     </div>
                 </div>

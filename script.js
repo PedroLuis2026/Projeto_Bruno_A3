@@ -103,16 +103,25 @@ function mascaraCPF(input) {
 
 function realizarLogin(event) {
     event.preventDefault();
+    const perfilElement = document.getElementById("perfilLogin");
+    const perfil = perfilElement ? perfilElement.value : "paciente";
+
     const payloadLogin = {
         rota: "POST /api/auth/login",
         body: {
             cpf: document.getElementById("cpfLogin").value,
             senha: document.getElementById("senhaLogin").value,
+            perfil: perfil,
             manterConectado: document.getElementById("manterConectado").checked
         }
     };
     console.log(JSON.stringify(payloadLogin, null, 2));
-    window.location.href = "dashboard.html";
+
+    if (perfil === "medico") {
+        window.location.href = "medico.html";
+    } else {
+        window.location.href = "dashboard.html";
+    }
 }
 
 function realizarCadastro(event) {
@@ -135,7 +144,8 @@ function realizarCadastro(event) {
         body: {
             nomeCompleto: db.paciente.nomeCompleto,
             cpf: db.paciente.cpf,
-            email: document.getElementById("emailCadastro").value
+            email: document.getElementById("emailCadastro").value,
+            perfil: "paciente"
         }
     };
     console.log(JSON.stringify(payloadCadastro, null, 2));
@@ -152,18 +162,21 @@ function renderizarDashboard() {
     document.getElementById("campoAlergias").textContent = dados.alergias.join(", ") || "Não informado";
 
     if (dados.medicamentos.length > 0) {
+        const ultimoMed = dados.medicamentos[dados.medicamentos.length - 1];
         document.getElementById("tituloMedicamentos").textContent = `${dados.medicamentos.length} prescrição ativa`;
-        document.getElementById("descMedicamentos").textContent = `${dados.medicamentos[0].nome} - ${dados.medicamentos[0].prescritor}`;
+        document.getElementById("descMedicamentos").textContent = `${ultimoMed.nome} - ${ultimoMed.prescritor}`;
     }
 
     if (dados.exames.length > 0) {
+        const ultimoExa = dados.exames[dados.exames.length - 1];
         document.getElementById("tituloExames").textContent = `${dados.exames.length} exame guardado`;
-        document.getElementById("descExames").textContent = dados.exames[0].titulo;
+        document.getElementById("descExames").textContent = ultimoExa.titulo;
     }
 
     if (dados.documentos.length > 0) {
+        const ultimoDoc = dados.documentos[dados.documentos.length - 1];
         document.getElementById("tituloDocumentos").textContent = `${dados.documentos.length} documento guardado`;
-        document.getElementById("descDocumentos").textContent = `${dados.documentos[0].tipo} (CID ${dados.documentos[0].cid})`;
+        document.getElementById("descDocumentos").textContent = `${ultimoDoc.tipo} (CID ${ultimoDoc.cid})`;
     }
 
     if (dados.profissionaisAutorizados.length > 0) {
@@ -222,7 +235,7 @@ function autorizarProfissional(event) {
 
     db.prontuario.profissionaisAutorizados.push({ nome, registro });
     salvarBancoLocal(db);
-    console.log(JSON.stringify({ rota: "POST /api/prontuario/autorizacoes", body: { nome, registro } }, null, 2));
+    console.log(JSON.stringify({ rota: "POST /api/paciente/autorizar-profissional", body: { nome, registro } }, null, 2));
     event.target.reset();
     renderizarPaginaProntuario();
 }
@@ -271,7 +284,7 @@ function adicionarMedicamento(event) {
 
     db.prontuario.medicamentos.push(novoMed);
     salvarBancoLocal(db);
-    console.log(JSON.stringify({ rota: "POST /api/medicamentos", body: novoMed }, null, 2));
+    console.log(JSON.stringify({ rota: "POST /api/medico/prescricao", body: novoMed }, null, 2));
     event.target.reset();
     renderizarPaginaMedicamentos();
 }
@@ -358,7 +371,7 @@ function adicionarDocumento(event) {
 
     db.prontuario.documentos.push(novoDoc);
     salvarBancoLocal(db);
-    console.log(JSON.stringify({ rota: "POST /api/documentos", body: novoDoc }, null, 2));
+    console.log(JSON.stringify({ rota: "POST /api/medico/documento", body: novoDoc }, null, 2));
     event.target.reset();
     renderizarPaginaDocumentos();
 }
@@ -372,6 +385,98 @@ function visualizarLaudoINSS() {
     }
 }
 
+function renderizarPaginaMedico() {
+    const nomeEl = document.getElementById("medPacNome");
+    if (!nomeEl) return;
+
+    const db = obterBancoLocal();
+    nomeEl.textContent = db.paciente.nomeCompleto;
+    document.getElementById("medPacCpf").textContent = db.paciente.cpf;
+    document.getElementById("medPacDoencas").textContent = db.prontuario.doencasCondicoes.join(", ");
+    document.getElementById("medPacAlergias").textContent = db.prontuario.alergias.join(", ");
+}
+
+function buscarPacienteMedico(event) {
+    event.preventDefault();
+    const cpfBuscado = document.getElementById("cpfBuscaMedico").value;
+    console.log(JSON.stringify({ rota: `GET /api/prontuario/${cpfBuscado}` }, null, 2));
+    renderizarPaginaMedico();
+}
+
+function salvarDiagnosticoMedico(event) {
+    event.preventDefault();
+    const doenca = document.getElementById("medNovaDoenca").value.trim();
+    const alergia = document.getElementById("medNovaAlergia").value.trim();
+    const db = obterBancoLocal();
+
+    if (doenca) db.prontuario.doencasCondicoes.push(doenca);
+    if (alergia) db.prontuario.alergias.push(alergia);
+
+    salvarBancoLocal(db);
+    console.log(JSON.stringify({
+        rota: "PUT /api/medico/ficha-clinica",
+        body: {
+            cpfPaciente: db.paciente.cpf,
+            novaDoenca: doenca,
+            novaAlergia: alergia
+        }
+    }, null, 2));
+
+    event.target.reset();
+    renderizarPaginaMedico();
+    alert("Ficha clínica atualizada com sucesso.");
+}
+
+function prescreverReceitaMedico(event) {
+    event.preventDefault();
+    const db = obterBancoLocal();
+    const novaReceita = {
+        id: "med_" + Date.now(),
+        nome: document.getElementById("medRecNome").value,
+        prescritor: document.getElementById("medRecPrescritor").value,
+        validade: document.getElementById("medRecValidade").value,
+        status: "Disponível na Farmácia"
+    };
+
+    db.prontuario.medicamentos.push(novaReceita);
+    salvarBancoLocal(db);
+    console.log(JSON.stringify({
+        rota: "POST /api/medico/prescricao",
+        body: {
+            cpfPaciente: db.paciente.cpf,
+            ...novaReceita
+        }
+    }, null, 2));
+
+    document.getElementById("medRecNome").value = "";
+    document.getElementById("medRecValidade").value = "";
+    alert("Receita digital enviada para o prontuário do paciente.");
+}
+
+function emitirLaudoMedico(event) {
+    event.preventDefault();
+    const db = obterBancoLocal();
+    const novoLaudo = {
+        id: "doc_" + Date.now(),
+        tipo: document.getElementById("medDocTipo").value,
+        cid: document.getElementById("medDocCid").value,
+        dataEmissao: document.getElementById("medDocData").value
+    };
+
+    db.prontuario.documentos.push(novoLaudo);
+    salvarBancoLocal(db);
+    console.log(JSON.stringify({
+        rota: "POST /api/medico/documento",
+        body: {
+            cpfPaciente: db.paciente.cpf,
+            ...novoLaudo
+        }
+    }, null, 2));
+
+    document.getElementById("medDocCid").value = "";
+    alert("Laudo registrado na aba de Documentos do paciente.");
+}
+
 document.addEventListener("DOMContentLoaded", () => {
     aplicarTemaSalvo();
     renderizarDashboard();
@@ -379,54 +484,5 @@ document.addEventListener("DOMContentLoaded", () => {
     renderizarPaginaMedicamentos();
     renderizarPaginaExames();
     renderizarPaginaDocumentos();
+    renderizarPaginaMedico();
 });
-
-function exigirConfirmacaoDupla(tituloAcao, descricaoAcao, callbackSucesso) {
-    const overlay = document.createElement("div");
-    overlay.className = "modal-overlay";
-
-    overlay.innerHTML = `
-        <div class="modal-box">
-            <h3 style="margin-bottom: 8px;">Confirmação de Segurança</h3>
-            <p class="card-desc" style="margin-bottom: 16px;">${tituloAcao}: ${descricaoAcao}</p>
-            
-            <div class="form-group">
-                <label for="pinConfirmacao">Digite seu PIN de 4 dígitos (Teste: 1234)</label>
-                <input type="password" id="pinConfirmacao" placeholder="••••" maxlength="4" required>
-            </div>
-
-            <label class="checkbox-label" style="margin-bottom: 12px;">
-                <input type="checkbox" id="checkCiencia">
-                <span>Confirmo que esta alteração será registrada no histórico do prontuário.</span>
-            </label>
-
-            <div class="modal-actions">
-                <button type="button" class="btn-outline-sm" id="btnCancelarModal">Cancelar</button>
-                <button type="button" class="btn-primary" id="btnConfirmarModal">Confirmar Ação</button>
-            </div>
-        </div>
-    `;
-
-    document.body.appendChild(overlay);
-
-    document.getElementById("btnCancelarModal").onclick = () => {
-        overlay.remove();
-    };
-
-    document.getElementById("btnConfirmarModal").onclick = () => {
-        const pin = document.getElementById("pinConfirmacao").value;
-        const ciente = document.getElementById("checkCiencia").checked;
-
-        if (!ciente) {
-            alert("Marque a caixa confirmando ciência da alteração.");
-            return;
-        }
-        if (pin !== "1234") {
-            alert("PIN de segurança incorreto. Para teste, digite 1234.");
-            return;
-        }
-
-        overlay.remove();
-        callbackSucesso();
-    };
-}
