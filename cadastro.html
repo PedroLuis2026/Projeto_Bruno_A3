@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pt-BR" data-theme="light">
+<html lang="pt-BR" data-theme="dark">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -27,9 +27,9 @@
 
     <main class="register-container">
         <section class="register-info">
-            <span class="badge-pill" id="badgeTemaCadastro" onclick="alternarTema()">Cadastro claro</span>
+            <span class="badge-pill" id="badgeTemaCadastro" onclick="alternarTema()">Cadastro escuro</span>
             <h1 class="hero-title">Crie sua conta e organize seu prontuário com clareza.</h1>
-            <p class="hero-subtitle">Use seu nome, CPF e e-mail para começar. Após confirmar, você acessa seu prontuário digital com segurança.</p>
+            <p class="hero-subtitle">Use seu nome e e-mail para começar. Após confirmar, você acessa seu prontuário digital com segurança.</p>
 
             <ul class="feature-list">
                 <li>
@@ -72,11 +72,6 @@
                 </div>
 
                 <div class="form-group">
-                    <label for="cpfCadastro">CPF</label>
-                    <input type="text" id="cpfCadastro" placeholder="000.000.000-00" maxlength="14" oninput="mascaraCPF(this)" required>
-                </div>
-
-                <div class="form-group">
                     <label for="emailCadastro">E-mail</label>
                     <input type="email" id="emailCadastro" placeholder="nome@email.com" required>
                 </div>
@@ -87,10 +82,6 @@
                         <input type="password" id="senhaCadastro" placeholder="Crie uma senha segura" minlength="8" required>
                         <button type="button" class="toggle-pass" onclick="mostrarSenha('senhaCadastro', this)">
                             <span>Mostrar</span>
-                            <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2" fill="none">
-                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
-                                <circle cx="12" cy="12" r="3"></circle>
-                            </svg>
                         </button>
                     </div>
                     <small class="helper-text">Use pelo menos 8 caracteres.</small>
@@ -102,10 +93,6 @@
                         <input type="password" id="confirmarSenha" placeholder="Repita a senha" minlength="8" required>
                         <button type="button" class="toggle-pass" onclick="mostrarSenha('confirmarSenha', this)">
                             <span>Mostrar</span>
-                            <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2" fill="none">
-                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
-                                <circle cx="12" cy="12" r="3"></circle>
-                            </svg>
                         </button>
                     </div>
                 </div>

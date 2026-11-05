@@ -82,7 +82,7 @@
             <div class="welcome-row">
                 <div>
                     <h1>Portal do Médico e Prescrição</h1>
-                    <p class="subtitle">Consulte pacientes autorizados pelo CPF para atualizar diagnósticos, prescrever receitas e emitir laudos do INSS.</p>
+                    <p class="subtitle">Consulte pacientes autorizados pelo e-mail para atualizar diagnósticos, prescrever receitas e emitir laudos do INSS.</p>
                 </div>
                 <span class="badge-pill">CRM Validado</span>
             </div>
@@ -91,7 +91,7 @@
                 <h2 class="section-heading">Localizar Prontuário do Paciente</h2>
                 <form onsubmit="buscarPacienteMedico(event)" class="form-grid-3">
                     <div class="form-group" style="grid-column: span 2; margin-bottom: 0;">
-                        <input type="text" id="cpfBuscaMedico" placeholder="Digite o CPF do paciente (Ex: 123.456.789-10)" value="123.456.789-10" oninput="mascaraCPF(this)" required>
+                        <input type="email" id="emailBuscaMedico" placeholder="Digite o e-mail do paciente" value="maria.silva@email.com" required>
                     </div>
                     <button type="submit" class="btn-primary">Carregar Prontuário</button>
                 </form>
@@ -111,8 +111,8 @@
                                 <span id="medPacNome"></span>
                             </div>
                             <div class="info-row">
-                                <strong>CPF</strong>
-                                <span id="medPacCpf"></span>
+                                <strong>E-mail</strong>
+                                <span id="medPacEmail"></span>
                             </div>
                             <div class="info-row">
                                 <strong>Doenças e condições (CID-10)</strong>

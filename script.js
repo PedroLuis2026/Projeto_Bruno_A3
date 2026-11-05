@@ -2,7 +2,7 @@ const dadosIniciais = {
     paciente: {
         id: "usr_90812",
         nomeCompleto: "Maria da Conceição Silva",
-        cpf: "123.456.789-10",
+        email: "maria.silva@email.com",
         cns: "700102938475681"
     },
     prontuario: {
@@ -48,7 +48,13 @@ function obterBancoLocal() {
         localStorage.setItem("bancoProntuario", JSON.stringify(dadosIniciais));
         return dadosIniciais;
     }
-    return JSON.parse(salvo);
+    const dados = JSON.parse(salvo);
+    if (!dados.paciente.email) {
+        dados.paciente.email = "maria.silva@email.com";
+        delete dados.paciente.cpf;
+        localStorage.setItem("bancoProntuario", JSON.stringify(dados));
+    }
+    return dados;
 }
 
 function salvarBancoLocal(dados) {
@@ -93,23 +99,16 @@ function mostrarSenha(inputId, btn) {
     }
 }
 
-function mascaraCPF(input) {
-    let valor = input.value.replace(/\D/g, "");
-    valor = valor.replace(/(\d{3})(\d)/, "$1.$2");
-    valor = valor.replace(/(\d{3})(\d)/, "$1.$2");
-    valor = valor.replace(/(\d{3})(\d{1,2})$/, "$1-$2");
-    input.value = valor;
-}
-
 function realizarLogin(event) {
     event.preventDefault();
     const perfilElement = document.getElementById("perfilLogin");
     const perfil = perfilElement ? perfilElement.value : "paciente";
+    const emailInformado = document.getElementById("emailLogin").value;
 
     const payloadLogin = {
         rota: "POST /api/auth/login",
         body: {
-            cpf: document.getElementById("cpfLogin").value,
+            email: emailInformado,
             senha: document.getElementById("senhaLogin").value,
             perfil: perfil,
             manterConectado: document.getElementById("manterConectado").checked
@@ -136,15 +135,15 @@ function realizarCadastro(event) {
 
     const db = obterBancoLocal();
     db.paciente.nomeCompleto = document.getElementById("nomeCadastro").value;
-    db.paciente.cpf = document.getElementById("cpfCadastro").value;
+    db.paciente.email = document.getElementById("emailCadastro").value;
     salvarBancoLocal(db);
 
     const payloadCadastro = {
         rota: "POST /api/auth/cadastro",
         body: {
             nomeCompleto: db.paciente.nomeCompleto,
-            cpf: db.paciente.cpf,
-            email: document.getElementById("emailCadastro").value,
+            email: db.paciente.email,
+            senha: senha,
             perfil: "paciente"
         }
     };
@@ -191,7 +190,7 @@ function renderizarPaginaProntuario() {
 
     const db = obterBancoLocal();
     document.getElementById("prontNome").textContent = db.paciente.nomeCompleto;
-    document.getElementById("prontCpf").textContent = db.paciente.cpf;
+    document.getElementById("prontEmail").textContent = db.paciente.email;
     listaDoencas.textContent = db.prontuario.doencasCondicoes.join(", ");
     document.getElementById("listaAlergias").textContent = db.prontuario.alergias.join(", ");
 
@@ -381,6 +380,10 @@ function visualizarLaudoINSS() {
     if (painel) {
         const db = obterBancoLocal();
         document.getElementById("laudoCidTexto").textContent = db.prontuario.doencasCondicoes.join(", ");
+        const infoEl = document.getElementById("laudoPacienteInfo");
+        if (infoEl) {
+            infoEl.textContent = `${db.paciente.nomeCompleto} (${db.paciente.email})`;
+        }
         painel.classList.toggle("hidden");
     }
 }
@@ -391,15 +394,15 @@ function renderizarPaginaMedico() {
 
     const db = obterBancoLocal();
     nomeEl.textContent = db.paciente.nomeCompleto;
-    document.getElementById("medPacCpf").textContent = db.paciente.cpf;
+    document.getElementById("medPacEmail").textContent = db.paciente.email;
     document.getElementById("medPacDoencas").textContent = db.prontuario.doencasCondicoes.join(", ");
     document.getElementById("medPacAlergias").textContent = db.prontuario.alergias.join(", ");
 }
 
 function buscarPacienteMedico(event) {
     event.preventDefault();
-    const cpfBuscado = document.getElementById("cpfBuscaMedico").value;
-    console.log(JSON.stringify({ rota: `GET /api/prontuario/${cpfBuscado}` }, null, 2));
+    const emailBuscado = document.getElementById("emailBuscaMedico").value;
+    console.log(JSON.stringify({ rota: `GET /api/prontuario?email=${emailBuscado}` }, null, 2));
     renderizarPaginaMedico();
 }
 
@@ -416,7 +419,7 @@ function salvarDiagnosticoMedico(event) {
     console.log(JSON.stringify({
         rota: "PUT /api/medico/ficha-clinica",
         body: {
-            cpfPaciente: db.paciente.cpf,
+            emailPaciente: db.paciente.email,
             novaDoenca: doenca,
             novaAlergia: alergia
         }
@@ -443,7 +446,7 @@ function prescreverReceitaMedico(event) {
     console.log(JSON.stringify({
         rota: "POST /api/medico/prescricao",
         body: {
-            cpfPaciente: db.paciente.cpf,
+            emailPaciente: db.paciente.email,
             ...novaReceita
         }
     }, null, 2));
@@ -468,7 +471,7 @@ function emitirLaudoMedico(event) {
     console.log(JSON.stringify({
         rota: "POST /api/medico/documento",
         body: {
-            cpfPaciente: db.paciente.cpf,
+            emailPaciente: db.paciente.email,
             ...novoLaudo
         }
     }, null, 2));
