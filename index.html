@@ -28,15 +28,9 @@
             <h1 class="auth-title center">Acesse sua conta com segurança</h1>
             <p class="auth-subtitle center">Use seu e-mail e senha para entrar no Prontuário Digital.</p>
 
-            <form id="loginForm" onsubmit="realizarLogin(event)">
-                <div class="form-group">
-                    <label for="perfilLogin">Tipo de acesso</label>
-                    <select id="perfilLogin" style="width: 100%; padding: 12px 14px; border: 1px solid var(--border-auth); border-radius: 10px; background: var(--input-bg); color: var(--text-main); font-size: 14px; outline: none;">
-                        <option value="paciente">Paciente (Acessar meu prontuário)</option>
-                        <option value="medico">Médico / Profissional de Saúde</option>
-                    </select>
-                </div>
+            <p id="erroLogin" class="error-banner hidden"></p>
 
+            <form id="loginForm" onsubmit="realizarLogin(event)" novalidate>
                 <div class="form-group">
                     <label for="emailLogin">E-mail</label>
                     <input type="email" id="emailLogin" placeholder="nome@email.com" required>

@@ -41,7 +41,7 @@
         <div class="sidebar-bottom">
             <div class="help-card">
                 <strong>Acesso Profissional</strong>
-                <p>Todas as alterações feitas no prontuário exigem autorização do paciente.</p>
+                <p>Você possui permissão de escrita para atualizar diagnósticos, CIDs e receituários.</p>
             </div>
 
             <div class="account-links">
@@ -66,7 +66,7 @@
             </div>
 
             <div class="topbar-right">
-                <a href="dashboard.html" class="btn-outline-sm">Ver Aba do Paciente</a>
+                <a href="dashboard.html" class="btn-outline-sm">Ver Visão do Paciente</a>
                 <button type="button" class="btn-theme-header" onclick="alternarTema()">
                     <span id="themeText">Tema escuro</span>
                 </button>
@@ -82,14 +82,16 @@
             <div class="welcome-row">
                 <div>
                     <h1>Portal do Médico e Prescrição</h1>
-                    <p class="subtitle">Consulte pacientes autorizados pelo e-mail para atualizar diagnósticos, prescrever receitas e emitir laudos do INSS.</p>
+                    <p class="subtitle">Área exclusiva para edição do prontuário, registro de CID-10, prescrição de medicamentos e emissão de laudos.</p>
                 </div>
-                <span class="badge-pill">CRM Validado</span>
+                <span class="badge-pill">Edição Habilitada</span>
             </div>
+
+            <p id="erroMedico" class="error-banner hidden"></p>
 
             <section class="card" style="margin-bottom: 24px;">
                 <h2 class="section-heading">Localizar Prontuário do Paciente</h2>
-                <form onsubmit="buscarPacienteMedico(event)" class="form-grid-3">
+                <form onsubmit="buscarPacienteMedico(event)" class="form-grid-3" novalidate>
                     <div class="form-group" style="grid-column: span 2; margin-bottom: 0;">
                         <input type="email" id="emailBuscaMedico" placeholder="Digite o e-mail do paciente" value="maria.silva@email.com" required>
                     </div>
@@ -124,56 +126,71 @@
                             </div>
                         </div>
 
-                        <h3 class="section-heading" style="margin-top: 20px;">Registrar Diagnóstico ou Alergia</h3>
-                        <form onsubmit="salvarDiagnosticoMedico(event)">
+                        <h3 class="section-heading" style="margin-top: 20px;">Adicionar Diagnóstico ou Alergia</h3>
+                        <form onsubmit="salvarDiagnosticoMedico(event)" novalidate>
                             <div class="form-grid-2">
-                                <input type="text" id="medNovaDoenca" placeholder="Novo CID / Doença (Ex: I10 - Hipertensão)">
-                                <input type="text" id="medNovaAlergia" placeholder="Nova Alergia (Ex: Amoxicilina)">
+                                <input type="text" id="medNovaDoenca" placeholder="CID + Nome (Ex: I10 - Hipertensão)">
+                                <input type="text" id="medNovaAlergia" placeholder="Alergia (Ex: Amoxicilina)">
                             </div>
-                            <button type="submit" class="btn-primary full-width">Salvar na Ficha do Paciente</button>
+                            <button type="submit" class="btn-primary full-width">Registrar na Ficha do Paciente</button>
                         </form>
                     </section>
 
                     <section class="card">
-                        <h2 class="section-heading">Emitir Laudo para o INSS</h2>
-                        <p class="card-desc">O documento ficará disponível automaticamente na aba de Documentos do paciente.</p>
-                        <form onsubmit="emitirLaudoMedico(event)">
+                        <h2 class="section-heading">Emitir Laudo Oficial INSS</h2>
+                        <p class="card-desc">Gera documento com validação de código CID-10 para perícia previdenciária.</p>
+                        <form onsubmit="emitirLaudoMedico(event)" novalidate>
                             <div class="form-group">
-                                <label for="medDocTipo">Tipo de Laudo / Atestado</label>
+                                <label for="medDocTipo">Tipo de Documento</label>
                                 <input type="text" id="medDocTipo" value="Laudo Pericial INSS" required>
                             </div>
                             <div class="form-group">
-                                <label for="medDocCid">CID-10 Principal</label>
-                                <input type="text" id="medDocCid" placeholder="Ex: E11" required>
+                                <label for="medDocCid">Código CID-10 (Formato: Letra + Dois Números)</label>
+                                <input type="text" id="medDocCid" placeholder="Ex: E11 ou A54" required>
                             </div>
                             <div class="form-group">
-                                <label for="medDocData">Data de Emissão</label>
+                                <label for="medDocData">Data de Emissão (DD/MM/AAAA)</label>
                                 <input type="text" id="medDocData" value="05/11/2026" required>
                             </div>
-                            <button type="submit" class="btn-primary full-width">Enviar Laudo para o Prontuário</button>
+                            <button type="submit" class="btn-primary full-width">Assinar e Enviar Laudo</button>
                         </form>
                     </section>
                 </div>
 
                 <section class="card">
-                    <h2 class="section-heading">Prescrever Receita Digital (Acesso para Farmácia)</h2>
-                    <form onsubmit="prescreverReceitaMedico(event)">
+                    <h2 class="section-heading">Prescrever Receita Digital e Controle de Farmácia</h2>
+                    <form onsubmit="prescreverReceitaMedico(event)" novalidate style="margin-bottom: 24px;">
                         <div class="form-grid-3">
                             <div class="form-group">
-                                <label for="medRecNome">Medicamento e Posologia</label>
-                                <input type="text" id="medRecNome" placeholder="Ex: Azitromicina 500mg - 1x ao dia" required>
+                                <label for="medRecNome">Medicamento e Dosagem (Mín. 5 caracteres)</label>
+                                <input type="text" id="medRecNome" placeholder="Ex: Azitromicina 500mg" required>
                             </div>
                             <div class="form-group">
-                                <label for="medRecPrescritor">Médico Responsável (CRM)</label>
+                                <label for="medRecPrescritor">Médico e CRM</label>
                                 <input type="text" id="medRecPrescritor" value="Dr. Roberto Mendes (CRM 12345-PE)" required>
                             </div>
                             <div class="form-group">
-                                <label for="medRecValidade">Validade da Receita</label>
+                                <label for="medRecValidade">Validade (DD/MM/AAAA)</label>
                                 <input type="text" id="medRecValidade" placeholder="Ex: 30/12/2026" required>
                             </div>
                         </div>
-                        <button type="submit" class="btn-primary">Assinar e Liberar Receita Digital</button>
+                        <button type="submit" class="btn-primary">Liberar Receita Digital</button>
                     </form>
+
+                    <div class="table-wrapper">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Medicamento</th>
+                                    <th>Prescritor</th>
+                                    <th>Validade</th>
+                                    <th>Status</th>
+                                    <th>Ação Farmacêutica / Médica</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tabelaMedicamentosMedico"></tbody>
+                        </table>
+                    </div>
                 </section>
             </div>
         </main>

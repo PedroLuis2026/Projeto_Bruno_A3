@@ -92,11 +92,12 @@
             <div class="welcome-row">
                 <div>
                     <h1>Prescrições e Receituário Digital</h1>
-                    <p class="subtitle">Apresente seu CPF na farmácia para retirar medicamentos controlados ou de condições sensíveis sem receita de papel.</p>
+                    <p class="subtitle">Consulte suas receitas prescritas por médicos autorizados para retirada em farmácias.</p>
                 </div>
+                <span class="badge-pill">Somente Leitura</span>
             </div>
 
-            <section class="card" style="margin-bottom: 24px;">
+            <section class="card">
                 <h2 class="section-heading">Receitas Digitais Registradas</h2>
                 <div class="table-wrapper">
                     <table class="data-table">
@@ -106,33 +107,12 @@
                                 <th>Médico Prescritor</th>
                                 <th>Validade</th>
                                 <th>Status na Farmácia</th>
-                                <th>Ação</th>
                             </tr>
                         </thead>
                         <tbody id="tabelaMedicamentosPage"></tbody>
                     </table>
                 </div>
-            </section>
-
-            <section class="card">
-                <h2 class="section-heading">Simular Nova Prescrição Médica (Teste de Rota JSON)</h2>
-                <form onsubmit="adicionarMedicamento(event)">
-                    <div class="form-grid-3">
-                        <div class="form-group">
-                            <label for="medNome">Medicamento e Dosagem</label>
-                            <input type="text" id="medNome" placeholder="Ex: Metformina 850mg" required>
-                        </div>
-                        <div class="form-group">
-                            <label for="medMedico">Médico (CRM)</label>
-                            <input type="text" id="medMedico" placeholder="Ex: Dra. Juliana (CRM 54321-PE)" required>
-                        </div>
-                        <div class="form-group">
-                            <label for="medValidade">Validade da Receita</label>
-                            <input type="text" id="medValidade" placeholder="Ex: 30/12/2026" required>
-                        </div>
-                    </div>
-                    <button type="submit" class="btn-primary">Registrar Prescrição no Prontuário</button>
-                </form>
+                <p class="info-note" style="margin-top: 16px; margin-bottom: 0;">&#9432; Novas prescrições médicas só podem ser inseridas por profissionais habilitados através do Portal do Médico.</p>
             </section>
         </main>
     </div>

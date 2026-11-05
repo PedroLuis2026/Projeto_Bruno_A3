@@ -28,7 +28,7 @@ const dadosIniciais = {
         documentos: [
             {
                 id: "doc_01",
-                tipo: "Laudo INSS",
+                tipo: "Laudo Pericial INSS",
                 cid: "E11",
                 dataEmissao: "20/10/2026"
             }
@@ -41,6 +41,54 @@ const dadosIniciais = {
         ]
     }
 };
+
+function validarEmail(email) {
+    const regex = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+    return regex.test(email.trim());
+}
+
+function validarSenhaForte(senha) {
+    const regex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,}$/;
+    return regex.test(senha);
+}
+
+function validarNomeCompleto(nome) {
+    const limpo = nome.trim();
+    return limpo.length >= 8 && limpo.includes(" ");
+}
+
+function validarFormatoCID(texto) {
+    const regex = /^[A-Z]\d{2}/i;
+    return regex.test(texto.trim());
+}
+
+function validarRegistroConselho(registro) {
+    const regex = /^(CRM|CRF)[\s-]?\d{3,8}([\/-][A-Z]{2})?$/i;
+    return regex.test(registro.trim());
+}
+
+function validarDataBR(data) {
+    const regex = /^\d{2}\/\d{2}\/\d{4}$/;
+    return regex.test(data.trim());
+}
+
+function exibirErro(elementId, mensagem) {
+    const el = document.getElementById(elementId);
+    if (!el) {
+        alert(mensagem);
+        return;
+    }
+    el.textContent = mensagem;
+    el.classList.remove("hidden");
+}
+
+function limparErro(elementId) {
+    const el = document.getElementById(elementId);
+    if (el) {
+        el.textContent = "";
+        el.classList.add("hidden");
+    }
+}
 
 function obterBancoLocal() {
     const salvo = localStorage.getItem("bancoProntuario");
@@ -101,22 +149,33 @@ function mostrarSenha(inputId, btn) {
 
 function realizarLogin(event) {
     event.preventDefault();
-    const perfilElement = document.getElementById("perfilLogin");
-    const perfil = perfilElement ? perfilElement.value : "paciente";
-    const emailInformado = document.getElementById("emailLogin").value;
+    limparErro("erroLogin");
+
+    const emailInformado = document.getElementById("emailLogin").value.trim();
+    const senhaInformada = document.getElementById("senhaLogin").value;
+
+    if (!validarEmail(emailInformado)) {
+        exibirErro("erroLogin", "Informe um endereço de e-mail válido (ex: usuario@dominio.com).");
+        return;
+    }
+
+    if (senhaInformada.length < 8) {
+        exibirErro("erroLogin", "A senha deve possuir no mínimo 8 caracteres.");
+        return;
+    }
 
     const payloadLogin = {
         rota: "POST /api/auth/login",
         body: {
             email: emailInformado,
-            senha: document.getElementById("senhaLogin").value,
-            perfil: perfil,
+            senha: senhaInformada,
             manterConectado: document.getElementById("manterConectado").checked
         }
     };
     console.log(JSON.stringify(payloadLogin, null, 2));
 
-    if (perfil === "medico") {
+    const ehMedico = emailInformado.toLowerCase().includes("medico") || emailInformado.toLowerCase().includes("dr.");
+    if (ehMedico) {
         window.location.href = "medico.html";
     } else {
         window.location.href = "dashboard.html";
@@ -125,26 +184,51 @@ function realizarLogin(event) {
 
 function realizarCadastro(event) {
     event.preventDefault();
+    limparErro("erroCadastro");
+
+    const nome = document.getElementById("nomeCadastro").value.trim();
+    const email = document.getElementById("emailCadastro").value.trim();
     const senha = document.getElementById("senhaCadastro").value;
     const confirmar = document.getElementById("confirmarSenha").value;
+    const termos = document.getElementById("aceiteTermos").checked;
+
+    if (!validarNomeCompleto(nome)) {
+        exibirErro("erroCadastro", "O nome completo deve ter no mínimo 8 caracteres e incluir nome e sobrenome.");
+        return;
+    }
+
+    if (!validarEmail(email)) {
+        exibirErro("erroCadastro", "Digite um endereço de e-mail válido.");
+        return;
+    }
+
+    if (!validarSenhaForte(senha)) {
+        exibirErro("erroCadastro", "A senha deve ter pelo menos 8 caracteres, uma letra maiúscula, uma minúscula e um número.");
+        return;
+    }
 
     if (senha !== confirmar) {
-        alert("As senhas não coincidem.");
+        exibirErro("erroCadastro", "A confirmação de senha não coincide com a senha digitada.");
+        return;
+    }
+
+    if (!termos) {
+        exibirErro("erroCadastro", "Você precisa aceitar os Termos de Uso e a Política de Privacidade.");
         return;
     }
 
     const db = obterBancoLocal();
-    db.paciente.nomeCompleto = document.getElementById("nomeCadastro").value;
-    db.paciente.email = document.getElementById("emailCadastro").value;
+    db.paciente.nomeCompleto = nome;
+    db.paciente.email = email;
     salvarBancoLocal(db);
 
     const payloadCadastro = {
         rota: "POST /api/auth/cadastro",
         body: {
-            nomeCompleto: db.paciente.nomeCompleto,
-            email: db.paciente.email,
+            nomeCompleto: nome,
+            email: email,
             senha: senha,
-            perfil: "paciente"
+            aceitouTermos: termos
         }
     };
     console.log(JSON.stringify(payloadCadastro, null, 2));
@@ -210,28 +294,24 @@ function renderizarPaginaProntuario() {
     });
 }
 
-function adicionarCondicao(event) {
-    event.preventDefault();
-    const novaDoenca = document.getElementById("novaDoenca").value.trim();
-    const novaAlergia = document.getElementById("novaAlergia").value.trim();
-    const db = obterBancoLocal();
-
-    if (novaDoenca) db.prontuario.doencasCondicoes.push(novaDoenca);
-    if (novaAlergia) db.prontuario.alergias.push(novaAlergia);
-
-    salvarBancoLocal(db);
-    console.log(JSON.stringify({ rota: "PUT /api/prontuario/dados-clinicos", body: db.prontuario }, null, 2));
-    document.getElementById("novaDoenca").value = "";
-    document.getElementById("novaAlergia").value = "";
-    renderizarPaginaProntuario();
-}
-
 function autorizarProfissional(event) {
     event.preventDefault();
-    const nome = document.getElementById("nomeProfissional").value.trim();
-    const registro = document.getElementById("registroProfissional").value.trim();
-    const db = obterBancoLocal();
+    limparErro("erroAutorizacao");
 
+    const nome = document.getElementById("nomeProfissional").value.trim();
+    const registro = document.getElementById("registroProfissional").value.trim().toUpperCase();
+
+    if (nome.length < 5) {
+        exibirErro("erroAutorizacao", "Informe o nome completo do profissional (mínimo de 5 caracteres).");
+        return;
+    }
+
+    if (!validarRegistroConselho(registro)) {
+        exibirErro("erroAutorizacao", "Formato de registro inválido. Use o padrão CRM ou CRF seguido de números (ex: CRM 12345-PE).");
+        return;
+    }
+
+    const db = obterBancoLocal();
     db.prontuario.profissionaisAutorizados.push({ nome, registro });
     salvarBancoLocal(db);
     console.log(JSON.stringify({ rota: "POST /api/paciente/autorizar-profissional", body: { nome, registro } }, null, 2));
@@ -253,47 +333,16 @@ function renderizarPaginaMedicamentos() {
     const db = obterBancoLocal();
     tbody.innerHTML = "";
 
-    db.prontuario.medicamentos.forEach((med, index) => {
+    db.prontuario.medicamentos.forEach((med) => {
         const tr = document.createElement("tr");
         tr.innerHTML = `
             <td><strong>${med.nome}</strong></td>
             <td>${med.prescritor}</td>
             <td>${med.validade}</td>
             <td><span class="badge-pill">${med.status}</span></td>
-            <td>
-                <button type="button" class="btn-outline-sm" onclick="dispensarNaFarmacia(${index})">
-                    Simular Baixa Farmácia
-                </button>
-            </td>
         `;
         tbody.appendChild(tr);
     });
-}
-
-function adicionarMedicamento(event) {
-    event.preventDefault();
-    const db = obterBancoLocal();
-    const novoMed = {
-        id: "med_" + Date.now(),
-        nome: document.getElementById("medNome").value,
-        prescritor: document.getElementById("medMedico").value,
-        validade: document.getElementById("medValidade").value,
-        status: "Disponível na Farmácia"
-    };
-
-    db.prontuario.medicamentos.push(novoMed);
-    salvarBancoLocal(db);
-    console.log(JSON.stringify({ rota: "POST /api/medico/prescricao", body: novoMed }, null, 2));
-    event.target.reset();
-    renderizarPaginaMedicamentos();
-}
-
-function dispensarNaFarmacia(index) {
-    const db = obterBancoLocal();
-    db.prontuario.medicamentos[index].status = "Retirado na Farmácia";
-    salvarBancoLocal(db);
-    console.log(JSON.stringify({ rota: "PATCH /api/medicamentos/dispensar", body: db.prontuario.medicamentos[index] }, null, 2));
-    renderizarPaginaMedicamentos();
 }
 
 function renderizarPaginaExames() {
@@ -319,20 +368,28 @@ function renderizarPaginaExames() {
 
 function adicionarExame(event) {
     event.preventDefault();
+    const titulo = document.getElementById("exaTitulo").value.trim();
+    const data = document.getElementById("exaData").value.trim();
+
+    if (titulo.length < 4 || !validarDataBR(data)) {
+        alert("Informe um título válido (mín. 4 caracteres) e a data no formato DD/MM/AAAA.");
+        return;
+    }
+
     const db = obterBancoLocal();
     const inputFile = document.getElementById("exaArquivo");
     const nomeArquivo = inputFile.files.length > 0 ? inputFile.files[0].name : "resultado_digital.pdf";
 
     const novoExame = {
         id: "exa_" + Date.now(),
-        titulo: document.getElementById("exaTitulo").value,
-        data: document.getElementById("exaData").value,
+        titulo: titulo,
+        data: data,
         arquivo: nomeArquivo
     };
 
     db.prontuario.exames.push(novoExame);
     salvarBancoLocal(db);
-    console.log(JSON.stringify({ rota: "POST /api/exames", body: novoExame }, null, 2));
+    console.log(JSON.stringify({ rota: "POST /api/paciente/exames", body: novoExame }, null, 2));
     event.target.reset();
     renderizarPaginaExames();
 }
@@ -360,17 +417,26 @@ function renderizarPaginaDocumentos() {
 
 function adicionarDocumento(event) {
     event.preventDefault();
+    const tipo = document.getElementById("docTipo").value.trim();
+    const cid = document.getElementById("docCid").value.trim().toUpperCase();
+    const data = document.getElementById("docData").value.trim();
+
+    if (!validarFormatoCID(cid) || !validarDataBR(data)) {
+        alert("Informe um código CID-10 válido (ex: E11) e data no formato DD/MM/AAAA.");
+        return;
+    }
+
     const db = obterBancoLocal();
     const novoDoc = {
         id: "doc_" + Date.now(),
-        tipo: document.getElementById("docTipo").value,
-        cid: document.getElementById("docCid").value,
-        dataEmissao: document.getElementById("docData").value
+        tipo: tipo,
+        cid: cid,
+        dataEmissao: data
     };
 
     db.prontuario.documentos.push(novoDoc);
     salvarBancoLocal(db);
-    console.log(JSON.stringify({ rota: "POST /api/medico/documento", body: novoDoc }, null, 2));
+    console.log(JSON.stringify({ rota: "POST /api/paciente/documentos", body: novoDoc }, null, 2));
     event.target.reset();
     renderizarPaginaDocumentos();
 }
@@ -397,21 +463,65 @@ function renderizarPaginaMedico() {
     document.getElementById("medPacEmail").textContent = db.paciente.email;
     document.getElementById("medPacDoencas").textContent = db.prontuario.doencasCondicoes.join(", ");
     document.getElementById("medPacAlergias").textContent = db.prontuario.alergias.join(", ");
+
+    const tbody = document.getElementById("tabelaMedicamentosMedico");
+    if (tbody) {
+        tbody.innerHTML = "";
+        db.prontuario.medicamentos.forEach((med, index) => {
+            const tr = document.createElement("tr");
+            tr.innerHTML = `
+                <td><strong>${med.nome}</strong></td>
+                <td>${med.prescritor}</td>
+                <td>${med.validade}</td>
+                <td><span class="badge-pill">${med.status}</span></td>
+                <td>
+                    <button type="button" class="btn-outline-sm" onclick="dispensarNaFarmacia(${index})">
+                        Confirmar Retirada
+                    </button>
+                </td>
+            `;
+            tbody.appendChild(tr);
+        });
+    }
 }
 
 function buscarPacienteMedico(event) {
     event.preventDefault();
-    const emailBuscado = document.getElementById("emailBuscaMedico").value;
+    limparErro("erroMedico");
+
+    const emailBuscado = document.getElementById("emailBuscaMedico").value.trim();
+    if (!validarEmail(emailBuscado)) {
+        exibirErro("erroMedico", "Digite um e-mail de paciente válido para realizar a busca.");
+        return;
+    }
+
     console.log(JSON.stringify({ rota: `GET /api/prontuario?email=${emailBuscado}` }, null, 2));
     renderizarPaginaMedico();
 }
 
 function salvarDiagnosticoMedico(event) {
     event.preventDefault();
+    limparErro("erroMedico");
+
     const doenca = document.getElementById("medNovaDoenca").value.trim();
     const alergia = document.getElementById("medNovaAlergia").value.trim();
-    const db = obterBancoLocal();
 
+    if (!doenca && !alergia) {
+        exibirErro("erroMedico", "Preencha pelo menos um diagnóstico (CID-10) ou alergia para atualizar a ficha.");
+        return;
+    }
+
+    if (doenca && !validarFormatoCID(doenca)) {
+        exibirErro("erroMedico", "O diagnóstico precisa começar com o código CID-10 válido (ex: E11 - Diabetes ou I10 - Hipertensão).");
+        return;
+    }
+
+    if (alergia && alergia.length < 3) {
+        exibirErro("erroMedico", "A descrição da alergia deve ter no mínimo 3 caracteres.");
+        return;
+    }
+
+    const db = obterBancoLocal();
     if (doenca) db.prontuario.doencasCondicoes.push(doenca);
     if (alergia) db.prontuario.alergias.push(alergia);
 
@@ -420,24 +530,39 @@ function salvarDiagnosticoMedico(event) {
         rota: "PUT /api/medico/ficha-clinica",
         body: {
             emailPaciente: db.paciente.email,
-            novaDoenca: doenca,
-            novaAlergia: alergia
+            cidCondicao: doenca,
+            alergia: alergia
         }
     }, null, 2));
 
     event.target.reset();
     renderizarPaginaMedico();
-    alert("Ficha clínica atualizada com sucesso.");
 }
 
 function prescreverReceitaMedico(event) {
     event.preventDefault();
+    limparErro("erroMedico");
+
+    const nomeMed = document.getElementById("medRecNome").value.trim();
+    const prescritor = document.getElementById("medRecPrescritor").value.trim();
+    const validade = document.getElementById("medRecValidade").value.trim();
+
+    if (nomeMed.length < 5) {
+        exibirErro("erroMedico", "Informe o nome do medicamento e a dosagem (mínimo de 5 caracteres).");
+        return;
+    }
+
+    if (!validarDataBR(validade)) {
+        exibirErro("erroMedico", "Informe a validade da receita no formato DD/MM/AAAA.");
+        return;
+    }
+
     const db = obterBancoLocal();
     const novaReceita = {
         id: "med_" + Date.now(),
-        nome: document.getElementById("medRecNome").value,
-        prescritor: document.getElementById("medRecPrescritor").value,
-        validade: document.getElementById("medRecValidade").value,
+        nome: nomeMed,
+        prescritor: prescritor,
+        validade: validade,
         status: "Disponível na Farmácia"
     };
 
@@ -453,17 +578,44 @@ function prescreverReceitaMedico(event) {
 
     document.getElementById("medRecNome").value = "";
     document.getElementById("medRecValidade").value = "";
-    alert("Receita digital enviada para o prontuário do paciente.");
+    renderizarPaginaMedico();
+}
+
+function dispensarNaFarmacia(index) {
+    const db = obterBancoLocal();
+    db.prontuario.medicamentos[index].status = "Retirado na Farmácia";
+    salvarBancoLocal(db);
+    console.log(JSON.stringify({
+        rota: "PATCH /api/medicamentos/dispensar",
+        body: db.prontuario.medicamentos[index]
+    }, null, 2));
+    renderizarPaginaMedico();
 }
 
 function emitirLaudoMedico(event) {
     event.preventDefault();
+    limparErro("erroMedico");
+
+    const tipo = document.getElementById("medDocTipo").value.trim();
+    const cid = document.getElementById("medDocCid").value.trim().toUpperCase();
+    const data = document.getElementById("medDocData").value.trim();
+
+    if (!validarFormatoCID(cid)) {
+        exibirErro("erroMedico", "Informe um código CID-10 válido (ex: E11, A54, I10).");
+        return;
+    }
+
+    if (!validarDataBR(data)) {
+        exibirErro("erroMedico", "Informe a data de emissão no formato DD/MM/AAAA.");
+        return;
+    }
+
     const db = obterBancoLocal();
     const novoLaudo = {
         id: "doc_" + Date.now(),
-        tipo: document.getElementById("medDocTipo").value,
-        cid: document.getElementById("medDocCid").value,
-        dataEmissao: document.getElementById("medDocData").value
+        tipo: tipo,
+        cid: cid,
+        dataEmissao: data
     };
 
     db.prontuario.documentos.push(novoLaudo);
@@ -477,7 +629,7 @@ function emitirLaudoMedico(event) {
     }, null, 2));
 
     document.getElementById("medDocCid").value = "";
-    alert("Laudo registrado na aba de Documentos do paciente.");
+    renderizarPaginaMedico();
 }
 
 document.addEventListener("DOMContentLoaded", () => {

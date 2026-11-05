@@ -92,9 +92,9 @@
             <div class="welcome-row">
                 <div>
                     <h1>Ficha Médica e Prontuário</h1>
-                    <p class="subtitle">Dados clínicos disponíveis para consulta rápida em farmácias, clínicas e perícias.</p>
+                    <p class="subtitle">Visualização de dados clínicos validados por médicos autorizados.</p>
                 </div>
-                <span class="badge-pill">Código de Acesso Ativo</span>
+                <span class="badge-pill">Modo Leitura Protegido</span>
             </div>
 
             <div class="top-grid">
@@ -123,26 +123,24 @@
                         </div>
                     </div>
 
-                    <form class="inline-form" onsubmit="adicionarCondicao(event)">
-                        <div class="form-grid-2">
-                            <input type="text" id="novaDoenca" placeholder="Adicionar condição ou CID (ex: I10 - Hipertensão)">
-                            <input type="text" id="novaAlergia" placeholder="Adicionar alergia (ex: Penicilina)">
-                        </div>
-                        <button type="submit" class="btn-primary">Atualizar Ficha Médica</button>
-                    </form>
+                    <p class="info-note">&#9432; Diagnósticos, CIDs e alergias são dados sensíveis e só podem ser editados pelo seu médico no painel clínico.</p>
                 </section>
 
                 <section class="card">
                     <h2 class="section-heading">Profissionais e Farmácias Autorizadas</h2>
-                    <p class="card-desc">Estes profissionais podem consultar seu prontuário pelo seu e-mail no balcão ou consultório.</p>
+                    <p class="card-desc">Gerencie quais profissionais têm permissão para visualizar ou atualizar sua ficha médica.</p>
                     <div id="listaProfissionais" class="item-list"></div>
 
-                    <form class="inline-form" onsubmit="autorizarProfissional(event)">
+                    <p id="erroAutorizacao" class="error-banner hidden"></p>
+
+                    <form class="inline-form" onsubmit="autorizarProfissional(event)" novalidate>
                         <div class="form-group">
-                            <input type="text" id="nomeProfissional" placeholder="Nome do Médico ou Farmacêutico" required>
+                            <label for="nomeProfissional">Nome do Profissional</label>
+                            <input type="text" id="nomeProfissional" placeholder="Ex: Dr. Roberto Mendes" required>
                         </div>
                         <div class="form-group">
-                            <input type="text" id="registroProfissional" placeholder="Registro (CRM ou CRF)" required>
+                            <label for="registroProfissional">Registro no Conselho (CRM ou CRF)</label>
+                            <input type="text" id="registroProfissional" placeholder="Ex: CRM 12345-PE" required>
                         </div>
                         <button type="submit" class="btn-outline full-width">Autorizar Novo Profissional</button>
                     </form>

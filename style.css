@@ -832,3 +832,20 @@ input[type="file"] {
     gap: 12px;
     margin-top: 20px;
 }
+
+.error-banner {
+    background: rgba(220, 38, 38, 0.15);
+    border: 1px solid #ef4444;
+    color: #fca5a5;
+    padding: 12px 16px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 500;
+    margin-bottom: 18px;
+}
+
+:root[data-theme="light"] .error-banner {
+    background: #fef2f2;
+    border-color: #f87171;
+    color: #b91c1c;
+}
