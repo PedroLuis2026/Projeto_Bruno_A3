@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prontuário Digital - Esqueci Minha Senha</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="auth-body">
+
+    <div class="theme-floating">
+        <button type="button" class="btn-theme-toggle" onclick="alternarTema()">
+            <span id="themeText">Tema escuro</span>
+        </button>
+    </div>
+
+    <main class="login-wrapper">
+        <div class="auth-card login-card">
+            <div class="brand-header center">
+                <div class="logo-box">
+                    <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none">
+                        <polygon points="12 2 21 7 21 17 12 22 3 17 3 7 12 2"></polygon>
+                    </svg>
+                </div>
+                <span class="brand-name">Prontuário Digital</span>
+            </div>
+
+            <h1 class="auth-title center">Recuperar acesso</h1>
+            <p class="auth-subtitle center" id="subtituloRecuperacao">Informe seu e-mail cadastrado para receber o código de verificação.</p>
+
+            <p id="erroRecuperacao" class="error-banner hidden"></p>
+            <p id="notificacaoRota" class="route-banner hidden"></p>
+
+            <form id="formSolicitarCodigo" onsubmit="solicitarCodigoRecuperacao(event)" novalidate>
+                <div class="form-group">
+                    <label for="emailRecuperacao">E-mail da conta</label>
+                    <input type="email" id="emailRecuperacao" placeholder="Ex: usuario@exemplo.com" required>
+                </div>
+
+                <button type="submit" class="btn-primary full-width">Enviar código de recuperação</button>
+                <a href="index.html" class="btn-outline full-width">Voltar para o login</a>
+            </form>
+
+            <form id="formRedefinirSenha" class="hidden" onsubmit="redefinirSenha(event)" novalidate>
+                <div class="form-group">
+                    <label for="codigoVerificacao">Código de verificação (6 dígitos)</label>
+                    <input type="text" id="codigoVerificacao" placeholder="Ex: 123456" maxlength="6" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="novaSenhaRec">Nova senha</label>
+                    <div class="input-with-action">
+                        <input type="password" id="novaSenhaRec" placeholder="Ex: NovaSenha123" required>
+                        <button type="button" class="toggle-pass" onclick="mostrarSenha('novaSenhaRec', this)">
+                            <span>Mostrar</span>
+                        </button>
+                    </div>
+                    <small class="helper-text">Mínimo de 8 caracteres, letra maiúscula, minúscula e número.</small>
+                </div>
+
+                <div class="form-group">
+                    <label for="confirmarNovaSenhaRec">Confirmar nova senha</label>
+                    <div class="input-with-action">
+                        <input type="password" id="confirmarNovaSenhaRec" placeholder="Ex: NovaSenha123" required>
+                        <button type="button" class="toggle-pass" onclick="mostrarSenha('confirmarNovaSenhaRec', this)">
+                            <span>Mostrar</span>
+                        </button>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-primary full-width">Redefinir minha senha</button>
+                <a href="index.html" class="btn-outline full-width">Cancelar e voltar ao login</a>
+            </form>
+
+            <p class="support-text center">Não tem mais acesso ao e-mail? <a href="suporte.html" class="link-strong">Fale com o suporte</a></p>
+        </div>
+    </main>
+
+    <script src="script.js"></script>
+</body>
+</html>
