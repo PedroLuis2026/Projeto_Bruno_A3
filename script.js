@@ -100,7 +100,7 @@ function obterBancoLocal() {
     if (!dados.paciente.email) {
         dados.paciente.email = "maria.silva@email.com";
         delete dados.paciente.cpf;
-        localStorage.setItem("bancoProntuario", JSON.stringify(dados));
+        localbStorage.setItem("bancoProntuario", JSON.stringify(dados));
     }
     return dados;
 }

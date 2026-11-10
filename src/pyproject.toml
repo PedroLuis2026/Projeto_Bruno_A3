@@ -1,0 +1,24 @@
+[project]
+name = "conection"
+version = "0.1.0"
+description = "packages for back-end conections for the front-end"
+authors = [
+    {name = "Pedro",email = "luispedro0810@gmail.com"}
+]
+requires-python = ">=3.12,<4.0"
+dependencies = [
+    "flask",
+    "flask-sqlalchemy",
+    "flask-jwt-extended",
+    "flask-marshmallow",
+    "flask-migrate",
+    "flask-cors",
+    "flask-bcrypt",
+    "flask-limiter",
+    "dotenv"
+]
+
+
+[build-system]
+requires = ["poetry-core>=2.0.0,<3.0.0"]
+build-backend = "poetry.core.masonry.api"
