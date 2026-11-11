@@ -37,6 +37,17 @@ class Medico(db.Model):
     documents: Mapped[list["Documents"]] = relationship(back_populates="user")
     historico: Mapped[list["Historico"]] = relationship(back_populates="user")
     receitas: Mapped[list["Receita"]] = relationship(back_populates="medico")
+    dados_medico: Mapped["DadosMedico"] = relationship(back_populates="medico")
+ 
+class DadosMedico(db.Model):
+
+    id: Mapped[int] = mapped_column(sa.Integer, primary_key=True, autoincrement=True)
+    id_medico: Mapped[int] = mapped_column(sa.ForeignKey, nullable=False)
+    crm: Mapped[str] = mapped_column(sa.Stirng, nullable=False)
+    uf_crm: Mapped[str] = mapped_column(sa.String(2), nullable=False)
+    especialidade: Mapped[str] = mapped_column(sa.String, nullable=False)
+    
+    medico: Mapped["Medico"] = relationship(back_populates="dados_medico")
 
 class Rh(db.Model):
 
@@ -50,6 +61,8 @@ class Rh(db.Model):
     atualizado: Mapped[datetime] = mapped_column(sa.DateTime, nullable=True)
     
     type: Mapped["Types"] = relationship(back_populates="users")
+    historico: Mapped[list["Historico"]] = relationship(back_populates="user")
+
 class Types(db.Model):
     __tablename__ = "types"
 
