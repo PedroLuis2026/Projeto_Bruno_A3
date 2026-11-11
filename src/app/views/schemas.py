@@ -6,11 +6,13 @@ class UserSchema(ma.SQLAlchemyAutoSchema):
     class Meta:
         model = User
         fields = ("id", "name", "email", "password")
+        unknown = EXCLUDE 
         ordered = True
+        
 
     email = fields.Email(required=True, error_messages={
         "required": "Email obrigatorio.",
-        "message": "Email passado no formato incorreto"
+        "message": "Email passado no formato incorreto."
     })
 
     name = ma.auto_field(
@@ -27,8 +29,8 @@ class UserSchema(ma.SQLAlchemyAutoSchema):
         validate[
             validate.Length(min=8),
             validate.Regexp(
-                regex=r"^(=?.*[a-z])(?=.*[A-Z])(=?.*0-9)$"
-                error="No mínimo deve possuir uma letra maiúscula, uma minúscula e um número"
+                regex=r"^(=?.*[a-z])(?=.*[A-Z])(=?.*0-9)$",
+                error="No mínimo deve possuir uma letra maiúscula, uma minúscula e um número."
             )
         ]
     )
