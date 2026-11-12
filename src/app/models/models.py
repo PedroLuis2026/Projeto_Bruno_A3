@@ -4,7 +4,6 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship, declared_attr
 from datetime import datetime
 from datetime import timedelta
 
-
 class UserBaseMixin:
     id: Mapped[int] = mapped_column(sa.Integer, primary_key=True, autoincrement=True)
     name: Mapped[str] = mapped_column(sa.String, nullable=False)
@@ -18,6 +17,7 @@ class UserBaseMixin:
     @declared_attr
     def type(cls) -> Mapped["Types"]:
         return relationship("Types", back_populates=f"{cls.__tablename__}")
+    
 class Types(db.Model):
     __tablename__ = "types"
 
@@ -79,7 +79,7 @@ class Historico(db.Model):
     id: Mapped[int] = mapped_column(sa.Integer, primary_key=True, autoincrement=True)
     user_id: Mapped[int] = mapped_column(sa.ForeignKey("usuarios.id"), nullable=True)
     medico_id: Mapped[int] = mapped_column(sa.ForeignKey("medico.id"), nullable=True)
-    rh_id: Mapped[int] = mapped_column(sa.ForeingKey("rh.id"), nullable=True)
+    rh_id: Mapped[int] = mapped_column(sa.ForeignKey("rh.id"), nullable=True)
     entidade_nome: Mapped[str] = mapped_column(sa.String, nullable=False)
     entidade_id: Mapped[int] = mapped_column(sa.Integer, nullable=False)
     acao: Mapped[str] = mapped_column(sa.String, nullable=False)
@@ -109,8 +109,6 @@ class ReceitaItens(db.Model):
     orientacoes: Mapped[str] = mapped_column(sa.String, nullable=True)
     ordem: Mapped[str] = mapped_column(sa.String, nullable=False)
 
-    medicamento: Mapped["Medicamentos"] = relationship("Medicamentos")
-    receita: Mapped["Receita"] = relationship(back_populates="receita_itens")
 class Receita(db.Model):
     __tablename__ = "receita"
     
