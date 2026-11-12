@@ -27,8 +27,11 @@ def require_roles(*args):
                 user = db.session.get(Rh, user_id)
 
             if not user:
-                abort(HTTPStatus.UNAUTHORIZED, description="Usuário não encrontrado.")
+                abort(HTTPStatus.NOT_FOUND, description="Usuário não encrontrado.")
 
             return f(*args_func, **kwargs)
         return warped
     return func
+
+def adicionar_historico(**kwargs):
+    pass #Fazer isso em casa.

@@ -11,9 +11,9 @@ from flask_jwt_extended import (
 from marshmallow import ValidationError
 
 from .. import bcrypt, db
-from ..models import Medico, Rh, Types, User
+from ..models import Medico, Rh, Types, User, Emails
 from ..views import MedicSchema, RhSchema, UserSchema
-from ..services import require_roles
+from ..services import require_roles, adicionar_historico
 
 app = Blueprint("auth", __name__, "/auth")
 
@@ -28,27 +28,33 @@ def register_user():
     if not complement or complement not in ["usuario", "medico", "rh"]:
         abort(HTTPStatus.BAD_REQUEST, description="Não passou dados o suficiente.")
     
-    tipo = db.session.execute(sa.select(Types.id).where(Types.tipo == complement)).scalar_one_or_none()
-    
-    if not tipo:
+    type = db.session.execute(sa.select(Types.id).where(Types.tipo == complement)).scalar_one_or_none()
+    if not type:
         abort(HTTPStatus.INTERNAL_SERVER_ERROR, description="Ocorreu um erro interno no servidor.")
 
     try:
         if complement == "usuario": 
             new_user = UserSchema(session=db.session).load(dados)
-            new_user.type_user_id = tipo
+            new_user.type_user_id = type.id
 
         elif complement == "medico":
             new_user = MedicSchema(session=db.session).load(dados)
-            new_user.type_user_id = tipo
+            new_user.type_user_id = type.id
 
         elif complement == "rh":
             new_user = RhSchema(session=db.session).load(dados)
-            new_user.type_user_id = tipo
+            new_user.type_user_id = type.id
     except ValidationError as err:
         abort(HTTPStatus.BAD_REQUEST, description=str(err))
-        
+    
+    email = db.session.execute(sa.select(Emails).where(Emails.email_name == dados["email"])).scalar_one_or_none()
+    if not email:
+        abort(HTTPStatus.NOT_FOUND, description="Email não localizado.")
+    
+    new_user.email_id = email.id
     new_user.password = bcrypt.generate_password_hash(dados["password"]).decode('utf-8')
+    
+    adicionar_historico(entidade_id=new_user.id, entidade_nome=new_user.__tablename__, acao="cadastro de um novo usuário", descricao=f"foi feito o cadastro de um usuário na entidade {new_user.__tablename__} no email de {new_user.email}")    
     
     db.session.add(new_user)
     db.session.commit()
@@ -64,9 +70,9 @@ def login():
     if dados not in ["email", "senha"]:
         abort(HTTPStatus.BAD_REQUEST, description="Não passou dados o suficiente.")
 
-    user_common = db.session.execute(sa.select(User).where(User.email == dados["email"])).scalar_one_or_none()
-    user_medico = db.session.execute(sa.select(Medico).where(Medico.email == dados["email"])).scalar_one_or_none()
-    user_rh = db.session.execute(sa.select(Rh).where(Rh.email == dados["email"])).scalar_one_or_none()
+    user_common = db.session.execute(sa.select(User).where(User.email.email_name == dados["email"])).scalar_one_or_none()
+    user_medico = db.session.execute(sa.select(Medico).where(Medico.email.email_name == dados["email"])).scalar_one_or_none()
+    user_rh = db.session.execute(sa.select(Rh).where(Rh.email.email_name == dados["email"])).scalar_one_or_none()
 
     if user_common and not user_medico and not user_rh:
         identity_jwt = {

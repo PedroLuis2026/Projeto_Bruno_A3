@@ -2,7 +2,19 @@ from .. import ma
 from ..models import User, Medico, DadosMedico, Rh
 from marshmallow import fields, validate
 
+class EmailsSchema:
+    class Meta:
+        model = Emails
+        ordered = True
+        dump_only = ("id",)
+
+    email_name = fields.Email(required=True, error_messages={
+        "required": "Email obrigatorio.",
+        "message": "Email passado no formato incorreto."
+    })
+
 class UserSchema(ma.SQLAlchemyAutoSchema):
+    email = ma.Nested(EmailsSchema)
     class Meta:
         model = User
         ordered = True
@@ -10,11 +22,6 @@ class UserSchema(ma.SQLAlchemyAutoSchema):
         load_only = ("password",)
         load_instance = True   
         unknown = EXCLUDE    
-
-    email = fields.Email(required=True, error_messages={
-        "required": "Email obrigatorio.",
-        "message": "Email passado no formato incorreto."
-    })
 
     name = ma.auto_field(
         validate=[
@@ -36,7 +43,6 @@ class UserSchema(ma.SQLAlchemyAutoSchema):
         ]
     )
 class DadosMedicoSchema(ma.SQLAlchemyAutoSchema):
-    
     class Meta:
         model = DadosMedico
         load_instance = True
@@ -74,6 +80,7 @@ class DadosMedicoSchema(ma.SQLAlchemyAutoSchema):
     )    
 class MedicSchema(ma.SQLAlchemyAutoSchema):
     dados_medico = ma.Nested(DadosMedicoSchema)
+    email = ma.Nested(EmailsSchema)
     class Meta:
         model = Medico
         ordered = True
@@ -82,11 +89,6 @@ class MedicSchema(ma.SQLAlchemyAutoSchema):
         load_instance = True
         unknown = EXCLUDE
         
-    email = fields.Email(required=True, error_messages={
-        "required": "Email obrigatorio.",
-        "message": "Email passado no formato incorreto."
-    })
-
     name = ma.auto_field(
         validate=[
             validate.Length(min=3),
@@ -108,6 +110,7 @@ class MedicSchema(ma.SQLAlchemyAutoSchema):
     )      
 
 class RhSchema(ma.SQLAlchemyAutoSchema):
+    email = ma.Nested(EmailsSchema)
     class Meta:
         model = Rh
         ordered = True
@@ -115,11 +118,6 @@ class RhSchema(ma.SQLAlchemyAutoSchema):
         load_only = ("password",)
         load_instance = True
         unknown = EXCLUDE
-
-    email = fields.Email(required=True, error_messages={
-        "required": "Email obrigatorio.",
-        "message": "Email passado no formato incorreto."
-    })
 
     name = ma.auto_field(
         validate=[

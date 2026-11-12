@@ -7,7 +7,7 @@ from datetime import timedelta
 class UserBaseMixin:
     id: Mapped[int] = mapped_column(sa.Integer, primary_key=True, autoincrement=True)
     name: Mapped[str] = mapped_column(sa.String, nullable=False)
-    email: Mapped[str] = mapped_column(sa.String, nullable=False, unique=True)
+    email_id: Mapped[int] = mapped_column(sa.Integer, nullable=False, unique=True)
     password: Mapped[str] = mapped_column(sa.String, nullable=False)
     type_user_id: Mapped[int] = mapped_column(sa.ForeignKey("types.id"))
     status: Mapped[str] = mapped_column(sa.String, nullable=False)
@@ -17,7 +17,19 @@ class UserBaseMixin:
     @declared_attr
     def type(cls) -> Mapped["Types"]:
         return relationship("Types", back_populates=f"{cls.__tablename__}")
+
+    @declared_attr
+    def email(cls) -> Mapped["Emails"]:
+        return relationship(back_populates=f"{cls.__tablename__}_emails")
     
+class Emails(db.Model):
+    id: Mapped[int] = mapped_column(sa.Integer, primary_key=True, autoincrement=True)
+    email_name: Mapped[str] = mapped_column(sa.String, nullable=False, unique=True)
+
+    usuarios_emails: Mapped[list["User"]] = relationship(back_populates="email")
+    medicos_emails: Mapped[list["Medico"]] = relationship(back_populates="email")
+    rh_emails: Mapped[list["Rh"]] = relationship(back_populates="email")
+
 class Types(db.Model):
     __tablename__ = "types"
 
