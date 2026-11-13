@@ -7,7 +7,7 @@ from datetime import timedelta
 class UserBaseMixin:
     id: Mapped[int] = mapped_column(sa.Integer, primary_key=True, autoincrement=True)
     name: Mapped[str] = mapped_column(sa.String, nullable=False)
-    email_id: Mapped[int] = mapped_column(sa.Integer, nullable=False, unique=True)
+    email_id: Mapped[int] = mapped_column(sa.ForeignKey("email.id"), nullable=False, unique=True)
     password: Mapped[str] = mapped_column(sa.String, nullable=False)
     type_user_id: Mapped[int] = mapped_column(sa.ForeignKey("types.id"))
     status: Mapped[str] = mapped_column(sa.String, nullable=False)
@@ -20,9 +20,10 @@ class UserBaseMixin:
 
     @declared_attr
     def email(cls) -> Mapped["Emails"]:
-        return relationship(back_populates=f"{cls.__tablename__}_emails")
+        return relationship("Emails", back_populates=f"{cls.__tablename__}_emails")
     
 class Emails(db.Model):
+    __tablename__ = "emails"
     id: Mapped[int] = mapped_column(sa.Integer, primary_key=True, autoincrement=True)
     email_name: Mapped[str] = mapped_column(sa.String, nullable=False, unique=True)
 
@@ -68,7 +69,7 @@ class DadosMedico(db.Model):
 class Rh(UserBaseMixin, db.Model):
     __tablename__ = "rh"
     
-    historico: Mapped[list["Historico"]] = relationship(back_populates="user")
+    historico: Mapped[list["Historico"]] = relationship(back_populates="rh")
 
 class Documents(db.Model):
     __tablename__ = "documents"
@@ -99,6 +100,8 @@ class Historico(db.Model):
     detalhes: Mapped[str] = mapped_column(sa.String, nullable=False)
 
     user: Mapped["User"] = relationship(back_populates="historico")
+    medico: Mapped["Medico"] = relationship(back_populates="historico")
+    rh: Mapped["Rh"] = relationship(back_populates="historico")
 
 class Medicamentos(db.Model):
     __tablename__ = "medicamentos"

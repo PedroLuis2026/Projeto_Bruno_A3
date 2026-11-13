@@ -25,10 +25,10 @@ def register_user():
     dados = request.json
     complement = dados.get("complement")
 
-    if not complement or complement not in ["usuario", "medico", "rh"]:
+    if not complement or "usuarios" not in complement or "medicos" not in complement or "rh" not in complement:
         abort(HTTPStatus.BAD_REQUEST, description="Não passou dados o suficiente.")
     
-    type = db.session.execute(sa.select(Types.id).where(Types.tipo == complement)).scalar_one_or_none()
+    type = db.session.execute(sa.select(Types).where(Types.tipo == complement)).scalar_one_or_none()
     if not type:
         abort(HTTPStatus.INTERNAL_SERVER_ERROR, description="Ocorreu um erro interno no servidor.")
 
@@ -53,10 +53,15 @@ def register_user():
     
     new_user.email_id = email.id
     new_user.password = bcrypt.generate_password_hash(dados["password"]).decode('utf-8')
-    
-    adicionar_historico(entidade_id=new_user.id, entidade_nome=new_user.__tablename__, acao="cadastro de um novo usuário", descricao=f"foi feito o cadastro de um usuário na entidade {new_user.__tablename__} no email de {new_user.email}")    
-    
+
     db.session.add(new_user)
+    db.session.flush()
+    
+    identity = get_jwt_identity()
+
+    adicionar_historico(user=identity, entidade_id=new_user.id, entidade_nome=new_user.__tablename__, acao="cadastro de um novo usuário", detalhes=f"foi feito o cadastro de um usuário na entidade {new_user.__tablename__} no email de {new_user.email.email_name}")    
+    
+    
     db.session.commit()
 
     return {
@@ -67,12 +72,12 @@ def register_user():
 def login():
     dados = request.json
 
-    if dados not in ["email", "senha"]:
+    if not dados or "email" not in dados or "senha" not in dados:
         abort(HTTPStatus.BAD_REQUEST, description="Não passou dados o suficiente.")
 
-    user_common = db.session.execute(sa.select(User).where(User.email.email_name == dados["email"])).scalar_one_or_none()
-    user_medico = db.session.execute(sa.select(Medico).where(Medico.email.email_name == dados["email"])).scalar_one_or_none()
-    user_rh = db.session.execute(sa.select(Rh).where(Rh.email.email_name == dados["email"])).scalar_one_or_none()
+    user_common = db.session.execute(sa.select(User).join(User.email).where(Emails.email_name == dados["email"])).scalar_one_or_none()
+    user_medico = db.session.execute(sa.select(Medico).join(Medico.email).where(Emails.email_name == dados["email"])).scalar_one_or_none()
+    user_rh = db.session.execute(sa.select(Rh).join(Rh.email).where(Emails.email_name == dados["email"])).scalar_one_or_none()
 
     if user_common and not user_medico and not user_rh:
         identity_jwt = {

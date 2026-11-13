@@ -1,8 +1,10 @@
 from functools import wraps
 from flask_jwt_extended import get_jwt_identity, verify_jwt_in_request
-from ..models import db, User, Rh, Medico
+from ..models import db, User, Rh, Medico, Historico
 from flask import abort
 from http import HTTPStatus
+from marshmallow import ValidationError
+from ..views import HistoricoSchema
 
 def require_roles(*args):
     def func(f):
@@ -34,4 +36,11 @@ def require_roles(*args):
     return func
 
 def adicionar_historico(**kwargs):
-    pass #Fazer isso em casa.
+    try:
+        new_historic = HistoricoSchema(session=db.session).load(**kwargs)
+    except ValidationError as err:
+        abort(HTTPStatus.INTERNAL_SERVER_ERROR, description=str(err))
+
+    db.session.add(new_historic)
+
+    return

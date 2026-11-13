@@ -1,8 +1,8 @@
 from .. import ma
-from ..models import User, Medico, DadosMedico, Rh
-from marshmallow import fields, validate
+from ..models import User, Medico, DadosMedico, Rh, Emails, Historico
+from marshmallow import fields, validate, pre_load
 
-class EmailsSchema:
+class EmailsSchema(ma.SQLAlchemyAutoSchema):
     class Meta:
         model = Emails
         ordered = True
@@ -37,7 +37,7 @@ class UserSchema(ma.SQLAlchemyAutoSchema):
         validate=[
             validate.Length(min=8),
             validate.Regexp(
-                regex=r"^(=?.*[a-z])(?=.*[A-Z])(=?.*0-9)$",
+                regex=r"^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).*$",
                 error="No mínimo deve possuir uma letra maiúscula, uma minúscula e um número."
             )
         ]
@@ -78,7 +78,7 @@ class DadosMedicoSchema(ma.SQLAlchemyAutoSchema):
             )
         ]
     )    
-class MedicSchema(ma.SQLAlchemyAutoSchema):
+class MedicoSchema(ma.SQLAlchemyAutoSchema):
     dados_medico = ma.Nested(DadosMedicoSchema)
     email = ma.Nested(EmailsSchema)
     class Meta:
@@ -138,3 +138,53 @@ class RhSchema(ma.SQLAlchemyAutoSchema):
             )
         ]
     )        
+
+class HistoricoSchema(ma.SQLAlchemyAutoSchema):
+    author = fields.Method("get_author", dump_only=True)
+    class Meta:
+        model = Historico
+        ordered = True
+        load_instance = True
+        include_fk = True
+        dump_only = ("id", "data_hora")
+        load_only = ("user_id", "medico_id", "rh_id")
+
+    @pre_load
+    def author_map(self, data, **kwargs):
+
+        dados = dict(data)
+        user_info = dados.pop("user", None)
+
+        if user_info is None:
+            return dados
+
+        if not isinstance(user_info, dict) or "id" not in user_info or "type" not in user_info:
+            raise ValueError("Dados não foram passados corretamente.")
+
+        if user_info["type"] == "rh":
+            dados["rh_id"] = user_info["id"]
+        
+        elif user_info["type"] == "medicos":
+            dados["medico_id"] = user_info["id"]
+        
+        elif user_info["type"] == "usuarios":
+            dados["user_id"] = user_info["id"] 
+
+        else:
+            raise ValueError("Dados não foram passados corretamente.")
+
+        return dados
+
+    def get_author(self, obj):
+        
+        if obj.rh:
+            return {"id": obj.rh.id, "name": obj.rh.name, "type": obj.rh.type.tipo}
+
+        elif obj.medico:
+            return {"id": obj.medico.id, "name": obj.medico.name, "type": obj.medico.type.tipo}
+
+        elif obj.user:
+            return {"id": obj.user.id, "name": obj.user.name, "type": obj.user.type.tipo}
+
+        else:
+            None

@@ -1,3 +1,3 @@
-from .utils import require_roles
+from .utils import require_roles, adicionar_historico
 
-__all__ = ["require_roles"]
+__all__ = ["require_roles", "adicionar_historico"]
