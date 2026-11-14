@@ -7,7 +7,7 @@ from datetime import timedelta
 class UserBaseMixin:
     id: Mapped[int] = mapped_column(sa.Integer, primary_key=True, autoincrement=True)
     name: Mapped[str] = mapped_column(sa.String, nullable=False)
-    email_id: Mapped[int] = mapped_column(sa.ForeignKey("email.id"), nullable=False, unique=True)
+    email_id: Mapped[int] = mapped_column(sa.ForeignKey("emails.id"), nullable=False, unique=True)
     password: Mapped[str] = mapped_column(sa.String, nullable=False)
     type_user_id: Mapped[int] = mapped_column(sa.ForeignKey("types.id"))
     status: Mapped[str] = mapped_column(sa.String, nullable=False)
@@ -59,7 +59,7 @@ class DadosMedico(db.Model):
     __tablename__ = "dados_medico"
 
     id: Mapped[int] = mapped_column(sa.Integer, primary_key=True, autoincrement=True)
-    id_medico: Mapped[int] = mapped_column(sa.ForeignKey("medico.id"), nullable=False)
+    id_medico: Mapped[int] = mapped_column(sa.ForeignKey("medicos.id"), nullable=False)
     crm: Mapped[str] = mapped_column(sa.String, nullable=False)
     uf_crm: Mapped[str] = mapped_column(sa.String(2), nullable=False)
     especialidade: Mapped[str] = mapped_column(sa.String, nullable=False)
@@ -76,7 +76,7 @@ class Documents(db.Model):
     
     id: Mapped[int] = mapped_column(sa.Integer, primary_key=True, autoincrement=True)
     user_id: Mapped[int] = mapped_column(sa.ForeignKey("usuarios.id"), nullable=True)
-    medico_id: Mapped[int] = mapped_column(sa.ForeignKey("medico.id"), nullable=True)
+    medico_id: Mapped[int] = mapped_column(sa.ForeignKey("medicos.id"), nullable=True)
     nome_arquivo: Mapped[str] = mapped_column(sa.String, nullable=False)
     path_arquivo: Mapped[str] = mapped_column(sa.String, nullable=False)
     prefix: Mapped[str] = mapped_column(sa.String, nullable=False)
@@ -91,7 +91,7 @@ class Historico(db.Model):
     
     id: Mapped[int] = mapped_column(sa.Integer, primary_key=True, autoincrement=True)
     user_id: Mapped[int] = mapped_column(sa.ForeignKey("usuarios.id"), nullable=True)
-    medico_id: Mapped[int] = mapped_column(sa.ForeignKey("medico.id"), nullable=True)
+    medico_id: Mapped[int] = mapped_column(sa.ForeignKey("medicos.id"), nullable=True)
     rh_id: Mapped[int] = mapped_column(sa.ForeignKey("rh.id"), nullable=True)
     entidade_nome: Mapped[str] = mapped_column(sa.String, nullable=False)
     entidade_id: Mapped[int] = mapped_column(sa.Integer, nullable=False)
@@ -129,7 +129,7 @@ class Receita(db.Model):
     
     id: Mapped[int] = mapped_column(sa.Integer, primary_key=True, autoincrement=True)
     paciente_id: Mapped[int] = mapped_column(sa.ForeignKey("usuarios.id"), nullable=False)
-    medico_id: Mapped[int] = mapped_column(sa.ForeignKey("medico.id"), nullable=False)
+    medico_id: Mapped[int] = mapped_column(sa.ForeignKey("medicos.id"), nullable=False)
     document_id: Mapped[int] = mapped_column(sa.ForeignKey("documents.id"), nullable=False)
     data_emissao: Mapped[datetime] = mapped_column(sa.DateTime, default=sa.func.now())
     data_validade: Mapped[datetime] = mapped_column(sa.DateTime, default=lambda:datetime.now() + timedelta(days=15))

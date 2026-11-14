@@ -32,7 +32,7 @@ def create_app(environment=os.environ["ENVIRONMENT"]):
     ma.init_app(app)
     jwt.init_app(app)
     limiter.init_app(app)
-    migrate.init_app(app)
+    migrate.init_app(app, db)
 
 
     @app.errorhandler(429)
@@ -51,3 +51,4 @@ def create_app(environment=os.environ["ENVIRONMENT"]):
         response.content_type = "application/json"
         return response
 
+    return app
