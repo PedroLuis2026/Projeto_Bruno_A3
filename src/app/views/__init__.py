@@ -1,3 +1,3 @@
-from .schemas import UserSchema, MedicoSchema, RhSchema, HistoricoSchema 
+from .schemas import UserSchema, MedicoSchema, RhSchema, HistoricoSchema, UpdateUserPasswordSchema
 
-__all__ = ["UserSchema", "MedicoSchema", "RhSchema", "HistoricoSchema"]
+__all__ = ["UserSchema", "MedicoSchema", "RhSchema", "HistoricoSchema", "UpdateUserPasswordSchema"]

@@ -12,6 +12,7 @@ from flask_limiter.util import get_remote_address
 from flask_migrate import Migrate
 from http import HTTPStatus
 from werkzeug.exceptions import HTTPException 
+from flask_mail import Mail
 
 cors = CORS()
 bcrypt = Bcrypt()
@@ -19,6 +20,7 @@ jwt = JWTManager()
 ma = Marshmallow()
 limiter = Limiter(key_func=get_remote_address)
 migrate = Migrate()
+mail = Mail()
 
 def create_app(environment=os.environ["ENVIRONMENT"]):
     load_dotenv()
@@ -28,11 +30,13 @@ def create_app(environment=os.environ["ENVIRONMENT"]):
 
     cors.init_app(app)
     bcrypt.init_app(app)
+    mail.init_app(app)
     db.init_app(app)
     ma.init_app(app)
     jwt.init_app(app)
     limiter.init_app(app)
     migrate.init_app(app, db)
+    
 
 
     @app.errorhandler(429)

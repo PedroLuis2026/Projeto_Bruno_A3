@@ -1,85 +1,186 @@
-const dadosIniciais = {
-    paciente: {
-        id: "usr_90812",
-        nomeCompleto: "Maria da Conceição Silva",
-        email: "maria.silva@email.com",
-        cns: "700102938475681"
-    },
-    prontuario: {
-        doencasCondicoes: ["E11 - Diabetes mellitus tipo 2"],
-        alergias: ["Dipirona Sódica"],
-        medicamentos: [
-            {
-                id: "med_01",
-                nome: "Insulina Glargina 100UI/mL",
-                prescritor: "Dr. Roberto Mendes (CRM 12345-PE)",
-                validade: "15/11/2026",
-                status: "Disponível na Farmácia"
+const estadoInicial = {
+    usuarios: [
+        {
+            id: 1,
+            nome: "Ex: Paciente Exemplo",
+            email: "paciente@exemplo.com",
+            tipo_user_id: 1,
+            is_medico: false,
+            status: "ativa",
+            criado_em: "10/11/2026 09:00",
+            dados_medico: null
+        },
+        {
+            id: 2,
+            nome: "Ex: Profissional Médico Exemplo",
+            email: "medico@exemplo.com",
+            tipo_user_id: 2,
+            is_medico: true,
+            crm: "000000",
+            uf_crm: "PE",
+            especialidade: "Ex: Clínica Geral",
+            status: "ativa",
+            criado_em: "10/11/2026 09:05",
+            dados_medico: {
+                crm: "000000",
+                uf_crm: "PE",
+                especialidade: "Ex: Clínica Geral"
             }
-        ],
-        exames: [
-            {
-                id: "exa_01",
-                titulo: "Hemoglobina Glicada",
-                data: "10/10/2026",
-                arquivo: "hemoglobina_glicada.pdf"
-            }
-        ],
-        documentos: [
-            {
-                id: "doc_01",
-                tipo: "Laudo Pericial INSS",
-                cid: "E11",
-                dataEmissao: "20/10/2026"
-            }
-        ],
-        profissionaisAutorizados: [
-            {
-                nome: "Dr. Roberto Mendes",
-                registro: "CRM 12345-PE"
-            }
-        ]
-    }
+        }
+    ],
+    receita_itens: [
+        {
+            id: 101,
+            receita_id: 10,
+            medicamento_id: 1,
+            descricao_original: "Ex: Medicamento Exemplo A",
+            dosagem: "500mg",
+            via_administracao: "Via Oral",
+            frequencia: "A cada 8 horas",
+            duracao: "7 dias",
+            quantidade: "1 caixa (21 comprimidos)",
+            orientacoes: "Ex: Tomar após as refeições",
+            ordem_item: 1,
+            status_farmacia: "Disponível para retirada"
+        }
+    ],
+    processamentos_ocr: [
+        {
+            id: 201,
+            documento_id: 301,
+            nome_arquivo: "exemplo_receita_digitalizada.pdf",
+            versao: 1,
+            motor_ocr: "Tesseract-OCR v5",
+            status: "concluido",
+            confianca: "98%",
+            texto_extraido: "Ex: Prescrição extraída automaticamente via OCR",
+            processado_em: "10/11/2026 10:15"
+        }
+    ],
+    documentos: [
+        {
+            id: 301,
+            usuario_id: 1,
+            nome_arquivo: "comprovante_atendimento_exemplo.pdf",
+            chave_armazenamento: "privado/doc_301",
+            mime_type: "application/pdf",
+            tamanho_bytes: 204800,
+            sha256: "e3b0c44298fc1c149afbf4c8996fb924",
+            status: "processado",
+            enviado_em: "10/11/2026"
+        }
+    ],
+    autorizacoes: [
+        {
+            id: 401,
+            nome: "Ex: Profissional Exemplo",
+            registro: "CRM 00000-PE",
+            especialidade: "Ex: Clínica Geral"
+        }
+    ],
+    auditoria: [
+        {
+            id: 501,
+            usuario_id: 99,
+            acao: "CRIACAO_CONTA_PELO_RH",
+            entidade: "usuarios",
+            entidade_id: 1,
+            data_hora: "10/11/2026 09:00",
+            detalhes: "RH registrou conta inicial no sistema"
+        },
+        {
+            id: 502,
+            usuario_id: 2,
+            acao: "EMISSAO_RECEITA",
+            entidade: "receita_itens",
+            entidade_id: 101,
+            data_hora: "10/11/2026 09:30",
+            detalhes: "Cadastro de item prescrito e liberação para farmácia"
+        }
+    ],
+    chamados_suporte: [
+        {
+            id: 601,
+            email: "paciente@exemplo.com",
+            categoria: "status_farmacia",
+            assunto: "Ex: Consulta de horário para retirada",
+            status: "Aberto"
+        }
+    ]
 };
 
+function obterBancoLocal() {
+    const salvo = localStorage.getItem("bancoProntuarioV2");
+    if (!salvo) {
+        localStorage.setItem("bancoProntuarioV2", JSON.stringify(estadoInicial));
+        return estadoInicial;
+    }
+    return JSON.parse(salvo);
+}
+
+function salvarBancoLocal(dados) {
+    localStorage.setItem("bancoProntuarioV2", JSON.stringify(dados));
+}
+
+function chamarRotaAPI(metodo, rota, body = null) {
+    const pacoteRota = {
+        metodo: metodo,
+        rota: rota,
+        timestamp: new Date().toISOString(),
+        payload: body
+    };
+    console.log(JSON.stringify(pacoteRota, null, 2));
+
+    const banner = document.getElementById("notificacaoRota");
+    if (banner) {
+        banner.textContent = `Rota acionada com sucesso: ${metodo} ${rota}`;
+        banner.classList.remove("hidden");
+    }
+    return pacoteRota;
+}
+
+function registrarEventoAuditoria(usuarioId, acao, entidade, entidadeId, detalhes) {
+    const db = obterBancoLocal();
+    const novoEvento = {
+        id: Date.now(),
+        usuario_id: usuarioId,
+        acao: acao,
+        entidade: entidade,
+        entidade_id: entidadeId,
+        data_hora: new Date().toLocaleString("pt-BR"),
+        detalhes: detalhes
+    };
+    db.auditoria.unshift(novoEvento);
+    salvarBancoLocal(db);
+    chamarRotaAPI("POST", "/api/seguranca/auditoria", novoEvento);
+}
+
+function solicitarImpressao(entidade, entidadeId) {
+    const payloadImpressao = {
+        entidade: entidade,
+        entidade_id: entidadeId,
+        formato_saida: "application/pdf",
+        solicitado_em: new Date().toLocaleString("pt-BR")
+    };
+    chamarRotaAPI("POST", "/api/impressao/gerar", payloadImpressao);
+    registrarEventoAuditoria(1, "SOLICITACAO_IMPRESSAO", entidade, entidadeId, "Geração de documento via rota de impressão");
+    alert(`Rota POST /api/impressao/gerar enviada para ${entidade} (ID: ${entidadeId}). Verifique o JSON no Console.`);
+}
+
 function validarEmail(email) {
-    const regex = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-    return regex.test(email.trim());
+    return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.trim());
 }
 
 function validarSenhaForte(senha) {
-    const regex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,}$/;
-    return regex.test(senha);
-}
-
-function validarNomeCompleto(nome) {
-    const limpo = nome.trim();
-    return limpo.length >= 8 && limpo.includes(" ");
-}
-
-function validarFormatoCID(texto) {
-    const regex = /^[A-Z]\d{2}/i;
-    return regex.test(texto.trim());
-}
-
-function validarRegistroConselho(registro) {
-    const regex = /^(CRM|CRF)[\s-]?\d{3,8}([\/-][A-Z]{2})?$/i;
-    return regex.test(registro.trim());
-}
-
-function validarDataBR(data) {
-    const regex = /^\d{2}\/\d{2}\/\d{4}$/;
-    return regex.test(data.trim());
+    return /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,}$/.test(senha);
 }
 
 function exibirErro(elementId, mensagem) {
     const el = document.getElementById(elementId);
-    if (!el) {
-        alert(mensagem);
-        return;
+    if (el) {
+        el.textContent = mensagem;
+        el.classList.remove("hidden");
     }
-    el.textContent = mensagem;
-    el.classList.remove("hidden");
 }
 
 function limparErro(elementId) {
@@ -126,13 +227,8 @@ function alternarTema() {
 function atualizarTextosTema(tema) {
     const labelTema = document.getElementById("themeText");
     const badgeCadastro = document.getElementById("badgeTemaCadastro");
-
-    if (labelTema) {
-        labelTema.textContent = tema === "light" ? "Tema claro" : "Tema escuro";
-    }
-    if (badgeCadastro) {
-        badgeCadastro.textContent = tema === "light" ? "Cadastro claro" : "Cadastro escuro";
-    }
+    if (labelTema) labelTema.textContent = tema === "light" ? "Tema claro" : "Tema escuro";
+    if (badgeCadastro) badgeCadastro.textContent = tema === "light" ? "Cadastro claro" : "Cadastro escuro";
 }
 
 function mostrarSenha(inputId, btn) {
@@ -147,35 +243,73 @@ function mostrarSenha(inputId, btn) {
     }
 }
 
+function definirTipoMedicoCadastro(ehMedico) {
+    const inputHidden = document.getElementById("isMedicoInput");
+    const camposExtras = document.getElementById("camposExtrasMedico");
+    const btnSim = document.getElementById("btnSimMedico");
+    const btnNao = document.getElementById("btnNaoMedico");
+
+    if (!inputHidden) return;
+    inputHidden.value = ehMedico ? "true" : "false";
+
+    if (ehMedico) {
+        camposExtras.classList.remove("hidden");
+        btnSim.classList.add("active");
+        btnNao.classList.remove("active");
+    } else {
+        camposExtras.classList.add("hidden");
+        btnNao.classList.add("active");
+        btnSim.classList.remove("active");
+    }
+}
+
+function definirMedicoNoRH(ehMedico) {
+    const inputHidden = document.getElementById("rhIsMedico");
+    const campos = document.getElementById("rhCamposMedico");
+    const btnSim = document.getElementById("rhBtnSimMedico");
+    const btnNao = document.getElementById("rhBtnNaoMedico");
+
+    if (!inputHidden) return;
+    inputHidden.value = ehMedico ? "true" : "false";
+
+    if (ehMedico) {
+        campos.classList.remove("hidden");
+        btnSim.classList.add("active");
+        btnNao.classList.remove("active");
+    } else {
+        campos.classList.add("hidden");
+        btnNao.classList.add("active");
+        btnSim.classList.remove("active");
+    }
+}
+
 function realizarLogin(event) {
     event.preventDefault();
     limparErro("erroLogin");
 
-    const emailInformado = document.getElementById("emailLogin").value.trim();
-    const senhaInformada = document.getElementById("senhaLogin").value;
+    const email = document.getElementById("emailLogin").value.trim();
+    const senha = document.getElementById("senhaLogin").value;
 
-    if (!validarEmail(emailInformado)) {
-        exibirErro("erroLogin", "Informe um endereço de e-mail válido (ex: usuario@dominio.com).");
+    if (!validarEmail(email)) {
+        exibirErro("erroLogin", "Informe um e-mail válido (Ex: usuario@exemplo.com).");
         return;
     }
 
-    if (senhaInformada.length < 8) {
-        exibirErro("erroLogin", "A senha deve possuir no mínimo 8 caracteres.");
+    if (senha.length < 8) {
+        exibirErro("erroLogin", "A senha deve ter no mínimo 8 caracteres.");
         return;
     }
 
-    const payloadLogin = {
-        rota: "POST /api/auth/login",
-        body: {
-            email: emailInformado,
-            senha: senhaInformada,
-            manterConectado: document.getElementById("manterConectado").checked
-        }
-    };
-    console.log(JSON.stringify(payloadLogin, null, 2));
+    chamarRotaAPI("POST", "/api/auth/login", {
+        email: email,
+        senha_hash: "hash_gerado_no_backend",
+        manter_conectado: document.getElementById("manterConectado").checked
+    });
 
-    const ehMedico = emailInformado.toLowerCase().includes("medico") || emailInformado.toLowerCase().includes("dr.");
-    if (ehMedico) {
+    const emailLower = email.toLowerCase();
+    if (emailLower.includes("rh")) {
+        window.location.href = "rh.html";
+    } else if (emailLower.includes("medico") || emailLower.includes("dr")) {
         window.location.href = "medico.html";
     } else {
         window.location.href = "dashboard.html";
@@ -191,104 +325,120 @@ function realizarCadastro(event) {
     const senha = document.getElementById("senhaCadastro").value;
     const confirmar = document.getElementById("confirmarSenha").value;
     const termos = document.getElementById("aceiteTermos").checked;
+    const isMedico = document.getElementById("isMedicoInput").value === "true";
 
-    if (!validarNomeCompleto(nome)) {
-        exibirErro("erroCadastro", "O nome completo deve ter no mínimo 8 caracteres e incluir nome e sobrenome.");
+    if (nome.length < 6) {
+        exibirErro("erroCadastro", "Informe o nome completo da pessoa (mínimo de 6 caracteres).");
         return;
     }
-
     if (!validarEmail(email)) {
-        exibirErro("erroCadastro", "Digite um endereço de e-mail válido.");
+        exibirErro("erroCadastro", "Informe um endereço de e-mail válido.");
         return;
     }
-
     if (!validarSenhaForte(senha)) {
-        exibirErro("erroCadastro", "A senha deve ter pelo menos 8 caracteres, uma letra maiúscula, uma minúscula e um número.");
+        exibirErro("erroCadastro", "A senha inicial deve conter no mínimo 8 caracteres, letra maiúscula, minúscula e número.");
         return;
     }
-
     if (senha !== confirmar) {
-        exibirErro("erroCadastro", "A confirmação de senha não coincide com a senha digitada.");
+        exibirErro("erroCadastro", "As senhas informadas não coincidem.");
+        return;
+    }
+    if (!termos) {
+        exibirErro("erroCadastro", "Confirme a verificação de dados pelo RH para prosseguir.");
         return;
     }
 
-    if (!termos) {
-        exibirErro("erroCadastro", "Você precisa aceitar os Termos de Uso e a Política de Privacidade.");
+    const crm = document.getElementById("crmCadastro").value.trim();
+    const ufCrm = document.getElementById("ufCrmCadastro").value.trim().toUpperCase();
+    const especialidade = document.getElementById("espCadastro").value.trim();
+
+    if (isMedico && (!crm || !ufCrm)) {
+        exibirErro("erroCadastro", "Para cadastrar um médico, informe obrigatoriamente o CRM e a UF do CRM.");
         return;
     }
 
     const db = obterBancoLocal();
-    db.paciente.nomeCompleto = nome;
-    db.paciente.email = email;
+    const novoUsuario = {
+        id: Date.now(),
+        criado_por_rh_matricula: "Ex: RH-001",
+        nome: nome,
+        email: email,
+        tipo_user_id: isMedico ? 2 : 1,
+        is_medico: isMedico,
+        crm: isMedico ? crm : null,
+        uf_crm: isMedico ? ufCrm : null,
+        especialidade: isMedico ? (especialidade || "Ex: Clínica Geral") : null,
+        status: "ativa",
+        criado_em: new Date().toLocaleString("pt-BR"),
+        dados_medico: isMedico ? { crm: crm, uf_crm: ufCrm, especialidade: especialidade || "Ex: Clínica Geral" } : null
+    };
+
+    db.usuarios.push(novoUsuario);
     salvarBancoLocal(db);
 
-    const payloadCadastro = {
-        rota: "POST /api/auth/cadastro",
-        body: {
-            nomeCompleto: nome,
-            email: email,
-            senha: senha,
-            aceitouTermos: termos
-        }
-    };
-    console.log(JSON.stringify(payloadCadastro, null, 2));
-    window.location.href = "dashboard.html";
+    chamarRotaAPI("POST", "/api/rh/usuarios/registro", novoUsuario);
+    registrarEventoAuditoria(99, "CRIACAO_CONTA_PELO_RH", "usuarios", novoUsuario.id, `RH criou conta para ${email} (Médico: ${isMedico})`);
+
+    event.target.reset();
+    definirTipoMedicoCadastro(false);
+    alert("Conta criada com sucesso pelo RH! Redirecionando para a lista de contas e auditoria.");
+    window.location.href = "rh.html";
 }
 
 function renderizarDashboard() {
-    const campoDoencas = document.getElementById("campoDoencas");
-    if (!campoDoencas) return;
+    const statusFarmaciaEl = document.getElementById("campoStatusFarmacia");
+    if (!statusFarmaciaEl) return;
 
-    const dados = obterBancoLocal().prontuario;
+    const db = obterBancoLocal();
+    const ultimoItem = db.receita_itens[db.receita_itens.length - 1];
 
-    document.getElementById("campoDoencas").textContent = dados.doencasCondicoes.join(", ") || "Não informado";
-    document.getElementById("campoAlergias").textContent = dados.alergias.join(", ") || "Não informado";
-
-    if (dados.medicamentos.length > 0) {
-        const ultimoMed = dados.medicamentos[dados.medicamentos.length - 1];
-        document.getElementById("tituloMedicamentos").textContent = `${dados.medicamentos.length} prescrição ativa`;
-        document.getElementById("descMedicamentos").textContent = `${ultimoMed.nome} - ${ultimoMed.prescritor}`;
+    if (ultimoItem) {
+        statusFarmaciaEl.textContent = ultimoItem.status_farmacia;
+        document.getElementById("tituloMedicamentos").textContent = `${db.receita_itens.length} item(ns) prescrito(s)`;
+        document.getElementById("descMedicamentos").textContent = `${ultimoItem.descricao_original} (${ultimoItem.dosagem}) - ${ultimoItem.status_farmacia}`;
     }
 
-    if (dados.exames.length > 0) {
-        const ultimoExa = dados.exames[dados.exames.length - 1];
-        document.getElementById("tituloExames").textContent = `${dados.exames.length} exame guardado`;
-        document.getElementById("descExames").textContent = ultimoExa.titulo;
+    if (db.processamentos_ocr.length > 0) {
+        const ultimoOcr = db.processamentos_ocr[db.processamentos_ocr.length - 1];
+        document.getElementById("tituloExames").textContent = `${db.processamentos_ocr.length} arquivo(s) processado(s)`;
+        document.getElementById("descExames").textContent = `${ultimoOcr.nome_arquivo} (${ultimoOcr.status})`;
     }
 
-    if (dados.documentos.length > 0) {
-        const ultimoDoc = dados.documentos[dados.documentos.length - 1];
-        document.getElementById("tituloDocumentos").textContent = `${dados.documentos.length} documento guardado`;
-        document.getElementById("descDocumentos").textContent = `${ultimoDoc.tipo} (CID ${ultimoDoc.cid})`;
+    if (db.documentos.length > 0) {
+        const ultimoDoc = db.documentos[db.documentos.length - 1];
+        document.getElementById("tituloDocumentos").textContent = `${db.documentos.length} documento(s) arquivado(s)`;
+        document.getElementById("descDocumentos").textContent = ultimoDoc.nome_arquivo;
     }
 
-    if (dados.profissionaisAutorizados.length > 0) {
-        const prof = dados.profissionaisAutorizados[0];
-        document.getElementById("statusAutorizacao").textContent = `${prof.nome} (${prof.registro})`;
+    if (db.autorizacoes.length > 0) {
+        const aut = db.autorizacoes[0];
+        document.getElementById("statusAutorizacao").textContent = `${aut.nome} (${aut.registro})`;
+    } else {
+        document.getElementById("statusAutorizacao").textContent = "Nenhum profissional autorizado";
     }
 }
 
 function renderizarPaginaProntuario() {
-    const listaDoencas = document.getElementById("listaDoencas");
-    if (!listaDoencas) return;
+    const containerProf = document.getElementById("listaProfissionais");
+    if (!containerProf) return;
 
     const db = obterBancoLocal();
-    document.getElementById("prontNome").textContent = db.paciente.nomeCompleto;
-    document.getElementById("prontEmail").textContent = db.paciente.email;
-    listaDoencas.textContent = db.prontuario.doencasCondicoes.join(", ");
-    document.getElementById("listaAlergias").textContent = db.prontuario.alergias.join(", ");
+    const paciente = db.usuarios[0];
+    document.getElementById("prontId").textContent = `usr_${paciente.id}`;
+    document.getElementById("prontNome").textContent = paciente.nome;
+    document.getElementById("prontEmail").textContent = paciente.email;
+    document.getElementById("prontStatus").textContent = paciente.status;
 
-    const containerProf = document.getElementById("listaProfissionais");
     containerProf.innerHTML = "";
-    db.prontuario.profissionaisAutorizados.forEach((prof, index) => {
+    db.autorizacoes.forEach((prof, index) => {
         const div = document.createElement("div");
         div.className = "list-item-box";
         div.innerHTML = `
             <div>
                 <strong>${prof.nome}</strong>
-                <span>Registro: ${prof.registro}</span>
+                <span>Registro: ${prof.registro} | Atuação: ${prof.especialidade}</span>
             </div>
-            <button type="button" class="btn-outline-sm" onclick="revogarProfissional(${index})">Revogar</button>
+            <button type="button" class="btn-outline-sm" onclick="revogarProfissional(${index})">Revogar via Rota</button>
         `;
         containerProf.appendChild(div);
     });
@@ -300,29 +450,38 @@ function autorizarProfissional(event) {
 
     const nome = document.getElementById("nomeProfissional").value.trim();
     const registro = document.getElementById("registroProfissional").value.trim().toUpperCase();
+    const especialidade = document.getElementById("espProfissional").value.trim();
 
-    if (nome.length < 5) {
-        exibirErro("erroAutorizacao", "Informe o nome completo do profissional (mínimo de 5 caracteres).");
-        return;
-    }
-
-    if (!validarRegistroConselho(registro)) {
-        exibirErro("erroAutorizacao", "Formato de registro inválido. Use o padrão CRM ou CRF seguido de números (ex: CRM 12345-PE).");
+    if (nome.length < 4 || registro.length < 4) {
+        exibirErro("erroAutorizacao", "Preencha o nome e o registro do profissional corretamente.");
         return;
     }
 
     const db = obterBancoLocal();
-    db.prontuario.profissionaisAutorizados.push({ nome, registro });
+    const novaAut = {
+        id: Date.now(),
+        nome: nome,
+        registro: registro,
+        especialidade: especialidade || "Geral"
+    };
+
+    db.autorizacoes.push(novaAut);
     salvarBancoLocal(db);
-    console.log(JSON.stringify({ rota: "POST /api/paciente/autorizar-profissional", body: { nome, registro } }, null, 2));
+
+    chamarRotaAPI("POST", "/api/seguranca/autorizacoes", novaAut);
+    registrarEventoAuditoria(1, "AUTORIZACAO_PROFISSIONAL", "autorizacoes", novaAut.id, `Permissão concedida para ${registro}`);
+
     event.target.reset();
     renderizarPaginaProntuario();
 }
 
 function revogarProfissional(index) {
     const db = obterBancoLocal();
-    db.prontuario.profissionaisAutorizados.splice(index, 1);
+    const removido = db.autorizacoes.splice(index, 1)[0];
     salvarBancoLocal(db);
+
+    chamarRotaAPI("DELETE", `/api/seguranca/autorizacoes/${removido.id}`, removido);
+    registrarEventoAuditoria(1, "REVOGACAO_PROFISSIONAL", "autorizacoes", removido.id, `Permissão revogada de ${removido.registro}`);
     renderizarPaginaProntuario();
 }
 
@@ -333,16 +492,30 @@ function renderizarPaginaMedicamentos() {
     const db = obterBancoLocal();
     tbody.innerHTML = "";
 
-    db.prontuario.medicamentos.forEach((med) => {
+    db.receita_itens.forEach((item) => {
         const tr = document.createElement("tr");
         tr.innerHTML = `
-            <td><strong>${med.nome}</strong></td>
-            <td>${med.prescritor}</td>
-            <td>${med.validade}</td>
-            <td><span class="badge-pill">${med.status}</span></td>
+            <td>
+                <strong>${item.descricao_original}</strong>
+                <div style="font-size: 12px; color: var(--text-muted);">Dosagem: ${item.dosagem} | ${item.orientacoes}</div>
+            </td>
+            <td>${item.via_administracao} | ${item.frequencia} (${item.duracao})</td>
+            <td>${item.quantidade}</td>
+            <td><span class="badge-pill">${item.status_farmacia}</span></td>
+            <td>
+                <button type="button" class="btn-outline-sm" onclick="solicitarImpressao('receita_itens', ${item.id})">
+                    Imprimir Receita
+                </button>
+            </td>
         `;
         tbody.appendChild(tr);
     });
+}
+
+function consultarStatusFarmaciaRota() {
+    const db = obterBancoLocal();
+    chamarRotaAPI("GET", "/api/farmacia/prescricoes/status", { itens: db.receita_itens });
+    renderizarPaginaMedicamentos();
 }
 
 function renderizarPaginaExames() {
@@ -352,15 +525,15 @@ function renderizarPaginaExames() {
     const db = obterBancoLocal();
     container.innerHTML = "";
 
-    db.prontuario.exames.forEach((exame) => {
+    db.processamentos_ocr.forEach((ocr) => {
         const div = document.createElement("div");
         div.className = "list-item-box";
         div.innerHTML = `
             <div>
-                <strong>${exame.titulo}</strong>
-                <span>Data: ${exame.data} | Arquivo: ${exame.arquivo}</span>
+                <strong>${ocr.nome_arquivo} (Motor: ${ocr.motor_ocr})</strong>
+                <span>Status OCR: ${ocr.status} | Confiança: ${ocr.confianca} | Extraído: ${ocr.texto_extraido}</span>
             </div>
-            <span class="badge-pill">Anexado</span>
+            <button type="button" class="btn-outline-sm" onclick="solicitarImpressao('processamentos_ocr', ${ocr.id})">Imprimir via Rota</button>
         `;
         container.appendChild(div);
     });
@@ -369,27 +542,29 @@ function renderizarPaginaExames() {
 function adicionarExame(event) {
     event.preventDefault();
     const titulo = document.getElementById("exaTitulo").value.trim();
-    const data = document.getElementById("exaData").value.trim();
-
-    if (titulo.length < 4 || !validarDataBR(data)) {
-        alert("Informe um título válido (mín. 4 caracteres) e a data no formato DD/MM/AAAA.");
-        return;
-    }
+    const motor = document.getElementById("exaMotor").value.trim();
+    const inputFile = document.getElementById("exaArquivo");
+    const nomeArquivo = inputFile.files.length > 0 ? inputFile.files[0].name : "arquivo_exemplo_ocr.pdf";
 
     const db = obterBancoLocal();
-    const inputFile = document.getElementById("exaArquivo");
-    const nomeArquivo = inputFile.files.length > 0 ? inputFile.files[0].name : "resultado_digital.pdf";
-
-    const novoExame = {
-        id: "exa_" + Date.now(),
-        titulo: titulo,
-        data: data,
-        arquivo: nomeArquivo
+    const novoOcr = {
+        id: Date.now(),
+        documento_id: Date.now() + 1,
+        nome_arquivo: nomeArquivo,
+        versao: 1,
+        motor_ocr: motor,
+        status: "concluido",
+        confianca: "96%",
+        texto_extraido: titulo,
+        processado_em: new Date().toLocaleString("pt-BR")
     };
 
-    db.prontuario.exames.push(novoExame);
+    db.processamentos_ocr.push(novoOcr);
     salvarBancoLocal(db);
-    console.log(JSON.stringify({ rota: "POST /api/paciente/exames", body: novoExame }, null, 2));
+
+    chamarRotaAPI("POST", "/api/ocr/processar", novoOcr);
+    registrarEventoAuditoria(1, "PROCESSAMENTO_OCR", "processamentos_ocr", novoOcr.id, `Arquivo ${nomeArquivo} processado via OCR`);
+
     event.target.reset();
     renderizarPaginaExames();
 }
@@ -401,15 +576,15 @@ function renderizarPaginaDocumentos() {
     const db = obterBancoLocal();
     container.innerHTML = "";
 
-    db.prontuario.documentos.forEach((doc) => {
+    db.documentos.forEach((doc) => {
         const div = document.createElement("div");
         div.className = "list-item-box";
         div.innerHTML = `
             <div>
-                <strong>${doc.tipo}</strong>
-                <span>CID: ${doc.cid} | Emissão: ${doc.dataEmissao}</span>
+                <strong>${doc.nome_arquivo}</strong>
+                <span>Formato: ${doc.mime_type} | Status: ${doc.status} | Enviado em: ${doc.enviado_em}</span>
             </div>
-            <button type="button" class="btn-outline-sm" onclick="visualizarLaudoINSS()">Abrir Laudo</button>
+            <button type="button" class="btn-outline-sm" onclick="solicitarImpressao('documentos', ${doc.id})">Chamar Rota de Impressão</button>
         `;
         container.appendChild(div);
     });
@@ -417,219 +592,251 @@ function renderizarPaginaDocumentos() {
 
 function adicionarDocumento(event) {
     event.preventDefault();
-    const tipo = document.getElementById("docTipo").value.trim();
-    const cid = document.getElementById("docCid").value.trim().toUpperCase();
+    const nomeArquivo = document.getElementById("docNomeArquivo").value.trim();
+    const mimeType = document.getElementById("docMimeType").value.trim();
     const data = document.getElementById("docData").value.trim();
-
-    if (!validarFormatoCID(cid) || !validarDataBR(data)) {
-        alert("Informe um código CID-10 válido (ex: E11) e data no formato DD/MM/AAAA.");
-        return;
-    }
 
     const db = obterBancoLocal();
     const novoDoc = {
-        id: "doc_" + Date.now(),
-        tipo: tipo,
-        cid: cid,
-        dataEmissao: data
+        id: Date.now(),
+        usuario_id: 1,
+        nome_arquivo: nomeArquivo,
+        chave_armazenamento: "privado/doc_" + Date.now(),
+        mime_type: mimeType,
+        tamanho_bytes: 150200,
+        sha256: "hash_sha256_exemplo",
+        status: "processado",
+        enviado_em: data
     };
 
-    db.prontuario.documentos.push(novoDoc);
+    db.documentos.push(novoDoc);
     salvarBancoLocal(db);
-    console.log(JSON.stringify({ rota: "POST /api/paciente/documentos", body: novoDoc }, null, 2));
+
+    chamarRotaAPI("POST", "/api/documentos/upload", novoDoc);
+    registrarEventoAuditoria(1, "ENVIO_DOCUMENTO", "documentos", novoDoc.id, `Arquivo ${nomeArquivo} registrado`);
+
     event.target.reset();
     renderizarPaginaDocumentos();
 }
 
-function visualizarLaudoINSS() {
-    const painel = document.getElementById("painelLaudoINSS");
-    if (painel) {
-        const db = obterBancoLocal();
-        document.getElementById("laudoCidTexto").textContent = db.prontuario.doencasCondicoes.join(", ");
-        const infoEl = document.getElementById("laudoPacienteInfo");
-        if (infoEl) {
-            infoEl.textContent = `${db.paciente.nomeCompleto} (${db.paciente.email})`;
-        }
-        painel.classList.toggle("hidden");
-    }
-}
-
 function renderizarPaginaMedico() {
-    const nomeEl = document.getElementById("medPacNome");
-    if (!nomeEl) return;
+    const tbody = document.getElementById("tabelaMedicamentosMedico");
+    if (!tbody) return;
 
     const db = obterBancoLocal();
-    nomeEl.textContent = db.paciente.nomeCompleto;
-    document.getElementById("medPacEmail").textContent = db.paciente.email;
-    document.getElementById("medPacDoencas").textContent = db.prontuario.doencasCondicoes.join(", ");
-    document.getElementById("medPacAlergias").textContent = db.prontuario.alergias.join(", ");
+    tbody.innerHTML = "";
 
-    const tbody = document.getElementById("tabelaMedicamentosMedico");
-    if (tbody) {
-        tbody.innerHTML = "";
-        db.prontuario.medicamentos.forEach((med, index) => {
-            const tr = document.createElement("tr");
-            tr.innerHTML = `
-                <td><strong>${med.nome}</strong></td>
-                <td>${med.prescritor}</td>
-                <td>${med.validade}</td>
-                <td><span class="badge-pill">${med.status}</span></td>
-                <td>
-                    <button type="button" class="btn-outline-sm" onclick="dispensarNaFarmacia(${index})">
-                        Confirmar Retirada
-                    </button>
-                </td>
-            `;
-            tbody.appendChild(tr);
-        });
-    }
+    db.receita_itens.forEach((item, index) => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+            <td><strong>${item.descricao_original} (${item.dosagem})</strong></td>
+            <td>${item.frequencia} - ${item.duracao}</td>
+            <td><span class="badge-pill">${item.status_farmacia}</span></td>
+            <td>
+                <select class="select-input" style="padding: 6px 10px; font-size: 12px;" onchange="alterarStatusFarmacia(${index}, this.value)">
+                    <option value="Aguardando separação" ${item.status_farmacia === "Aguardando separação" ? "selected" : ""}>Aguardando separação</option>
+                    <option value="Em separação na farmácia" ${item.status_farmacia === "Em separação na farmácia" ? "selected" : ""}>Em separação na farmácia</option>
+                    <option value="Disponível para retirada" ${item.status_farmacia === "Disponível para retirada" ? "selected" : ""}>Disponível para retirada</option>
+                    <option value="Entregue ao paciente" ${item.status_farmacia === "Entregue ao paciente" ? "selected" : ""}>Entregue ao paciente</option>
+                </select>
+            </td>
+            <td>
+                <button type="button" class="btn-outline-sm" onclick="solicitarImpressao('receita_itens', ${item.id})">
+                    Imprimir via Rota
+                </button>
+            </td>
+        `;
+        tbody.appendChild(tr);
+    });
 }
 
 function buscarPacienteMedico(event) {
     event.preventDefault();
-    limparErro("erroMedico");
-
-    const emailBuscado = document.getElementById("emailBuscaMedico").value.trim();
-    if (!validarEmail(emailBuscado)) {
-        exibirErro("erroMedico", "Digite um e-mail de paciente válido para realizar a busca.");
-        return;
-    }
-
-    console.log(JSON.stringify({ rota: `GET /api/prontuario?email=${emailBuscado}` }, null, 2));
-    renderizarPaginaMedico();
-}
-
-function salvarDiagnosticoMedico(event) {
-    event.preventDefault();
-    limparErro("erroMedico");
-
-    const doenca = document.getElementById("medNovaDoenca").value.trim();
-    const alergia = document.getElementById("medNovaAlergia").value.trim();
-
-    if (!doenca && !alergia) {
-        exibirErro("erroMedico", "Preencha pelo menos um diagnóstico (CID-10) ou alergia para atualizar a ficha.");
-        return;
-    }
-
-    if (doenca && !validarFormatoCID(doenca)) {
-        exibirErro("erroMedico", "O diagnóstico precisa começar com o código CID-10 válido (ex: E11 - Diabetes ou I10 - Hipertensão).");
-        return;
-    }
-
-    if (alergia && alergia.length < 3) {
-        exibirErro("erroMedico", "A descrição da alergia deve ter no mínimo 3 caracteres.");
-        return;
-    }
-
-    const db = obterBancoLocal();
-    if (doenca) db.prontuario.doencasCondicoes.push(doenca);
-    if (alergia) db.prontuario.alergias.push(alergia);
-
-    salvarBancoLocal(db);
-    console.log(JSON.stringify({
-        rota: "PUT /api/medico/ficha-clinica",
-        body: {
-            emailPaciente: db.paciente.email,
-            cidCondicao: doenca,
-            alergia: alergia
-        }
-    }, null, 2));
-
-    event.target.reset();
+    const email = document.getElementById("emailBuscaMedico").value.trim();
+    chamarRotaAPI("GET", `/api/usuarios/busca?email=${encodeURIComponent(email)}`);
     renderizarPaginaMedico();
 }
 
 function prescreverReceitaMedico(event) {
     event.preventDefault();
-    limparErro("erroMedico");
-
-    const nomeMed = document.getElementById("medRecNome").value.trim();
-    const prescritor = document.getElementById("medRecPrescritor").value.trim();
-    const validade = document.getElementById("medRecValidade").value.trim();
-
-    if (nomeMed.length < 5) {
-        exibirErro("erroMedico", "Informe o nome do medicamento e a dosagem (mínimo de 5 caracteres).");
-        return;
-    }
-
-    if (!validarDataBR(validade)) {
-        exibirErro("erroMedico", "Informe a validade da receita no formato DD/MM/AAAA.");
-        return;
-    }
-
     const db = obterBancoLocal();
-    const novaReceita = {
-        id: "med_" + Date.now(),
-        nome: nomeMed,
-        prescritor: prescritor,
-        validade: validade,
-        status: "Disponível na Farmácia"
+
+    const novoItem = {
+        id: Date.now(),
+        receita_id: 10,
+        medicamento_id: Date.now() + 1,
+        descricao_original: document.getElementById("medRecDescricao").value.trim(),
+        dosagem: document.getElementById("medRecDosagem").value.trim(),
+        via_administracao: document.getElementById("medRecVia").value.trim(),
+        frequencia: document.getElementById("medRecFreq").value.trim(),
+        duracao: document.getElementById("medRecDuracao").value.trim(),
+        quantidade: document.getElementById("medRecQtd").value.trim(),
+        orientacoes: document.getElementById("medRecOrientacoes").value.trim() || "Sem orientações adicionais",
+        ordem_item: db.receita_itens.length + 1,
+        status_farmacia: "Disponível para retirada"
     };
 
-    db.prontuario.medicamentos.push(novaReceita);
+    db.receita_itens.push(novoItem);
     salvarBancoLocal(db);
-    console.log(JSON.stringify({
-        rota: "POST /api/medico/prescricao",
-        body: {
-            emailPaciente: db.paciente.email,
-            ...novaReceita
-        }
-    }, null, 2));
 
-    document.getElementById("medRecNome").value = "";
-    document.getElementById("medRecValidade").value = "";
+    chamarRotaAPI("POST", "/api/prescricoes/itens", novoItem);
+    registrarEventoAuditoria(2, "CRIACAO_PRESCRICAO", "receita_itens", novoItem.id, `Prescrição de ${novoItem.descricao_original}`);
+
+    event.target.reset();
     renderizarPaginaMedico();
 }
 
-function dispensarNaFarmacia(index) {
+function alterarStatusFarmacia(index, novoStatus) {
     const db = obterBancoLocal();
-    db.prontuario.medicamentos[index].status = "Retirado na Farmácia";
+    const item = db.receita_itens[index];
+    item.status_farmacia = novoStatus;
     salvarBancoLocal(db);
-    console.log(JSON.stringify({
-        rota: "PATCH /api/medicamentos/dispensar",
-        body: db.prontuario.medicamentos[index]
-    }, null, 2));
+
+    chamarRotaAPI("PATCH", `/api/farmacia/prescricoes/${item.id}/status`, {
+        receita_item_id: item.id,
+        status_farmacia: novoStatus
+    });
+    registrarEventoAuditoria(2, "ATUALIZACAO_STATUS_FARMACIA", "receita_itens", item.id, `Status alterado para: ${novoStatus}`);
     renderizarPaginaMedico();
 }
 
-function emitirLaudoMedico(event) {
+function renderizarPaginaRH() {
+    const tbodyAuditoria = document.getElementById("tabelaAuditoriaRH");
+    const listaUsuarios = document.getElementById("listaUsuariosRH");
+    if (!tbodyAuditoria || !listaUsuarios) return;
+
+    const db = obterBancoLocal();
+
+    listaUsuarios.innerHTML = "";
+    db.usuarios.forEach((usr) => {
+        const div = document.createElement("div");
+        div.className = "list-item-box";
+        const crmVal = usr.crm || usr.dados_medico?.crm || "000000";
+        const ufVal = usr.uf_crm || usr.dados_medico?.uf_crm || "UF";
+        const infoMedico = usr.is_medico ? `Médico (CRM ${crmVal}-${ufVal})` : "Paciente / Geral";
+        div.innerHTML = `
+            <div>
+                <strong>${usr.nome} (${usr.email})</strong>
+                <span>Perfil: ${infoMedico} | Status: ${usr.status} | Criado em: ${usr.criado_em}</span>
+            </div>
+            <span class="badge-pill">ID: ${usr.id}</span>
+        `;
+        listaUsuarios.appendChild(div);
+    });
+
+    tbodyAuditoria.innerHTML = "";
+    db.auditoria.forEach((ev) => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+            <td>#${ev.id}</td>
+            <td>usr_${ev.usuario_id}</td>
+            <td><strong>${ev.acao}</strong></td>
+            <td>${ev.entidade} (#${ev.entidade_id})</td>
+            <td>${ev.data_hora}</td>
+            <td>${ev.detalhes}</td>
+        `;
+        tbodyAuditoria.appendChild(tr);
+    });
+}
+
+function registrarUsuarioPeloRH(event) {
     event.preventDefault();
-    limparErro("erroMedico");
+    const nome = document.getElementById("rhNome").value.trim();
+    const email = document.getElementById("rhEmail").value.trim();
+    const isMedico = document.getElementById("rhIsMedico").value === "true";
+    const crm = document.getElementById("rhCrm").value.trim();
+    const ufCrm = document.getElementById("rhUfCrm").value.trim().toUpperCase();
+    const especialidade = document.getElementById("rhEspecialidade").value.trim();
 
-    const tipo = document.getElementById("medDocTipo").value.trim();
-    const cid = document.getElementById("medDocCid").value.trim().toUpperCase();
-    const data = document.getElementById("medDocData").value.trim();
-
-    if (!validarFormatoCID(cid)) {
-        exibirErro("erroMedico", "Informe um código CID-10 válido (ex: E11, A54, I10).");
-        return;
-    }
-
-    if (!validarDataBR(data)) {
-        exibirErro("erroMedico", "Informe a data de emissão no formato DD/MM/AAAA.");
+    if (!nome || !validarEmail(email)) {
+        alert("Preencha o nome e um e-mail válido.");
         return;
     }
 
     const db = obterBancoLocal();
-    const novoLaudo = {
-        id: "doc_" + Date.now(),
-        tipo: tipo,
-        cid: cid,
-        dataEmissao: data
+    const novoUsuario = {
+        id: Date.now(),
+        criado_por_rh_matricula: "Ex: RH-001",
+        nome: nome,
+        email: email,
+        tipo_user_id: isMedico ? 2 : 1,
+        is_medico: isMedico,
+        crm: isMedico ? crm : null,
+        uf_crm: isMedico ? ufCrm : null,
+        especialidade: isMedico ? (especialidade || "Ex: Clínica Geral") : null,
+        status: "ativa",
+        criado_em: new Date().toLocaleString("pt-BR"),
+        dados_medico: isMedico ? { crm: crm, uf_crm: ufCrm, especialidade: especialidade || "Ex: Clínica Geral" } : null
     };
 
-    db.prontuario.documentos.push(novoLaudo);
+    db.usuarios.push(novoUsuario);
     salvarBancoLocal(db);
-    console.log(JSON.stringify({
-        rota: "POST /api/medico/documento",
-        body: {
-            emailPaciente: db.paciente.email,
-            ...novoLaudo
-        }
-    }, null, 2));
 
-    document.getElementById("medDocCid").value = "";
-    renderizarPaginaMedico();
+    chamarRotaAPI("POST", "/api/rh/usuarios/registro", novoUsuario);
+    registrarEventoAuditoria(99, "CRIACAO_CONTA_PELO_RH", "usuarios", novoUsuario.id, `RH registrou conta para ${email} (Médico: ${isMedico})`);
+
+    event.target.reset();
+    definirMedicoNoRH(false);
+    renderizarPaginaRH();
+}
+
+function carregarHistoricoAuditoriaRota() {
+    const db = obterBancoLocal();
+    chamarRotaAPI("GET", "/api/rh/auditoria", { total_eventos: db.auditoria.length });
+    renderizarPaginaRH();
+}
+
+function renderizarPaginaSuporte() {
+    const container = document.getElementById("listaChamadosSuporte");
+    if (!container) return;
+
+    const db = obterBancoLocal();
+    container.innerHTML = "";
+
+    db.chamados_suporte.forEach((ch) => {
+        const div = document.createElement("div");
+        div.className = "list-item-box";
+        div.innerHTML = `
+            <div>
+                <strong>#${ch.id} - ${ch.assunto}</strong>
+                <span>Contato: ${ch.email} | Categoria: ${ch.categoria}</span>
+            </div>
+            <span class="badge-pill">${ch.status}</span>
+        `;
+        container.appendChild(div);
+    });
+}
+
+function enviarChamadoSuporte(event) {
+    event.preventDefault();
+    const email = document.getElementById("supEmail").value.trim();
+    const categoria = document.getElementById("supCategoria").value;
+    const assunto = document.getElementById("supAssunto").value.trim();
+    const mensagem = document.getElementById("supMensagem").value.trim();
+
+    if (!validarEmail(email) || !assunto || !mensagem) {
+        alert("Preencha todos os campos do chamado com um e-mail válido.");
+        return;
+    }
+
+    const db = obterBancoLocal();
+    const novoChamado = {
+        id: Date.now(),
+        email: email,
+        categoria: categoria,
+        assunto: assunto,
+        mensagem: mensagem,
+        status: "Enviado ao Suporte"
+    };
+
+    db.chamados_suporte.unshift(novoChamado);
+    salvarBancoLocal(db);
+
+    chamarRotaAPI("POST", "/api/suporte/chamados", novoChamado);
+    registrarEventoAuditoria(1, "ABERTURA_CHAMADO_SUPORTE", "suporte", novoChamado.id, `Chamado: ${assunto}`);
+
+    event.target.reset();
+    renderizarPaginaSuporte();
 }
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -640,4 +847,6 @@ document.addEventListener("DOMContentLoaded", () => {
     renderizarPaginaExames();
     renderizarPaginaDocumentos();
     renderizarPaginaMedico();
+    renderizarPaginaRH();
+    renderizarPaginaSuporte();
 });

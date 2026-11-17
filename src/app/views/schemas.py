@@ -188,3 +188,28 @@ class HistoricoSchema(ma.SQLAlchemyAutoSchema):
 
         else:
             None
+
+class UpdateUserPasswordSchema(ma.Schema):
+    class Meta:
+        fields=("email", "codigo", "verification_token", "new_password")
+        ordered = True
+        load_instance = True
+
+    email = fields.Email(required=True, error_messages={
+        "required": "Email obrigatório",
+        "message": "O email não foi passado ou não foi passado corretamente"
+    })
+
+    codigo = fields.Str(required=True, validate=validate.Length(equal=6))
+
+    verification_token = fields.Str(required=True)
+
+    new_password = fields.Str(validate=[
+            validate.Length(min=8),
+            validate.Regexp(
+                regex=r"^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).*$",
+                error="No mínimo deve possuir uma letra maiúscula, uma minúscula e um número."
+            )
+        ]
+    ) 
+    

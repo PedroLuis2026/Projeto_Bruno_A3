@@ -17,7 +17,9 @@ dependencies = [
     "flask-limiter",
     "dotenv",
     "psycopg[binary] (>=3.3.9,<4.0.0)",
-    "marshmallow-sqlalchemy (>=1.6.0,<2.0.0)"
+    "marshmallow-sqlalchemy (>=1.6.0,<2.0.0)",
+    "flask-mail",
+    "aiosmtpd"
 ]
 
 

@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prontuário Digital - Painel do RH e Histórico</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="dashboard-body">
+
+    <aside class="sidebar">
+        <div>
+            <div class="brand-header sidebar-brand">
+                <div class="logo-box">
+                    <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none">
+                        <polygon points="12 2 21 7 21 17 12 22 3 17 3 7 12 2"></polygon>
+                    </svg>
+                </div>
+                <span class="brand-name">Prontuário<br>Digital</span>
+            </div>
+
+            <p class="sidebar-section-title">ESPAÇO DO RH</p>
+            <nav class="sidebar-nav">
+                <a href="rh.html" class="nav-item active"><span>Histórico e Auditoria</span></a>
+                <a href="cadastro.html" class="nav-item"><span>Criar Conta de Usuário</span></a>
+            </nav>
+        </div>
+
+        <div class="sidebar-bottom">
+            <div class="help-card">
+                <strong>Gestão Exclusiva RH</strong>
+                <p>Use a aba "Criar Conta de Usuário" para registrar médicos e pacientes.</p>
+            </div>
+
+            <div class="account-links">
+                <a href="ajuda.html" class="nav-item"><span>Central de ajuda</span></a>
+                <a href="suporte.html" class="nav-item"><span>Falar com o suporte</span></a>
+                <a href="index.html" class="nav-item"><span>Sair da conta</span></a>
+            </div>
+        </div>
+    </aside>
+
+    <div class="main-wrapper">
+        <header class="topbar">
+            <div class="breadcrumb">
+                <span>Área do RH</span>
+                <span class="sep">&rsaquo;</span>
+                <strong>Contas Registradas e Histórico de Auditoria</strong>
+            </div>
+
+            <div class="topbar-right">
+                <a href="cadastro.html" class="btn-primary" style="padding: 8px 14px; font-size: 13px;">+ Criar Nova Conta</a>
+                <button type="button" class="btn-outline-sm" onclick="solicitarImpressao('relatorio_auditoria_rh', 'aud_geral')">Imprimir Histórico via Rota</button>
+                <button type="button" class="btn-theme-header" onclick="alternarTema()">
+                    <span id="themeText">Tema escuro</span>
+                </button>
+                <span class="vertical-sep"></span>
+                <div class="user-menu">
+                    <div class="avatar-circle">RH</div>
+                    <span>Ex: Operador do RH (Matrícula: RH-001)</span>
+                </div>
+            </div>
+        </header>
+
+        <main class="dashboard-content">
+            <div class="welcome-row">
+                <div>
+                    <h1>Painel de Controle do RH e Histórico</h1>
+                    <p class="subtitle">Acompanhe todas as contas criadas pelo RH e audite o histórico de eventos do sistema.</p>
+                </div>
+                <span class="badge-pill">Acesso Administrativo</span>
+            </div>
+
+            <p id="notificacaoRota" class="route-banner hidden"></p>
+
+            <section class="card" style="margin-bottom: 24px;">
+                <div class="card-header-between">
+                    <h2 class="section-heading" style="margin-bottom: 0;">Contas Criadas pelo RH (Tabelas usuarios / medicos)</h2>
+                    <a href="cadastro.html" class="card-link">Cadastrar nova pessoa &rarr;</a>
+                </div>
+                <div id="listaUsuariosRH" class="item-list" style="margin-top: 16px; margin-bottom: 0;"></div>
+            </section>
+
+            <section class="card">
+                <div class="card-header-between">
+                    <h2 class="section-heading" style="margin-bottom: 0;">Histórico Completo do Sistema (Tabela auditoria)</h2>
+                    <button type="button" class="btn-outline-sm" onclick="carregarHistoricoAuditoriaRota()">Sincronizar Rota de Histórico</button>
+                </div>
+                <p class="card-desc" style="margin-top: 8px;">Rastreabilidade de contas criadas pelo RH, prescrições, envios de documentos e permissões.</p>
+
+                <div class="table-wrapper">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>ID Evento</th>
+                                <th>Usuário ID</th>
+                                <th>Ação Realizada</th>
+                                <th>Entidade / ID Afetado</th>
+                                <th>Data e Hora</th>
+                                <th>Detalhes</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabelaAuditoriaRH"></tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

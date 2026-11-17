@@ -3,122 +3,150 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Prontuário Digital - Criar Conta</title>
+    <title>Prontuário Digital - RH: Criar Conta de Usuário</title>
     <link rel="stylesheet" href="style.css">
 </head>
-<body class="auth-body">
+<body class="dashboard-body">
 
-    <header class="register-topbar">
-        <div class="brand-header">
-            <div class="logo-box">
-                <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none">
-                    <polygon points="12 2 21 7 21 17 12 22 3 17 3 7 12 2"></polygon>
-                </svg>
+    <aside class="sidebar">
+        <div>
+            <div class="brand-header sidebar-brand">
+                <div class="logo-box">
+                    <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none">
+                        <polygon points="12 2 21 7 21 17 12 22 3 17 3 7 12 2"></polygon>
+                    </svg>
+                </div>
+                <span class="brand-name">Prontuário<br>Digital</span>
             </div>
-            <span class="brand-name">Prontuário Digital</span>
+
+            <p class="sidebar-section-title">ESPAÇO DO RH</p>
+            <nav class="sidebar-nav">
+                <a href="rh.html" class="nav-item"><span>Histórico e Auditoria</span></a>
+                <a href="cadastro.html" class="nav-item active"><span>Criar Conta de Usuário</span></a>
+            </nav>
         </div>
-        <div class="topbar-actions">
-            <button type="button" class="btn-theme-toggle" onclick="alternarTema()">
-                <span id="themeText">Tema escuro</span>
-            </button>
-            <a href="index.html" class="btn-outline-sm">Já tenho conta: entrar</a>
+
+        <div class="sidebar-bottom">
+            <div class="help-card">
+                <strong>Acesso Restrito ao RH</strong>
+                <p>Somente profissionais do RH podem registrar novas contas no sistema.</p>
+            </div>
+
+            <div class="account-links">
+                <a href="ajuda.html" class="nav-item"><span>Central de ajuda</span></a>
+                <a href="suporte.html" class="nav-item"><span>Falar com o suporte</span></a>
+                <a href="index.html" class="nav-item"><span>Sair da conta</span></a>
+            </div>
         </div>
-    </header>
+    </aside>
 
-    <main class="register-container">
-        <section class="register-info">
-            <span class="badge-pill" id="badgeTemaCadastro" onclick="alternarTema()">Cadastro escuro</span>
-            <h1 class="hero-title">Crie sua conta e organize seu prontuário com clareza.</h1>
-            <p class="hero-subtitle">Use seu nome e e-mail para começar. Após confirmar, você acessa seu prontuário digital com segurança.</p>
+    <div class="main-wrapper">
+        <header class="topbar">
+            <div class="breadcrumb">
+                <a href="rh.html">Área do RH</a>
+                <span class="sep">&rsaquo;</span>
+                <strong>Cadastrar Novo Usuário</strong>
+            </div>
 
-            <ul class="feature-list">
-                <li>
-                    <span class="check-circle">
-                        <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="3" fill="none">
-                            <polyline points="20 6 9 17 4 12"></polyline>
-                        </svg>
-                    </span>
-                    <span>Acesso simples para pacientes e profissionais.</span>
-                </li>
-                <li>
-                    <span class="check-circle">
-                        <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="3" fill="none">
-                            <polyline points="20 6 9 17 4 12"></polyline>
-                        </svg>
-                    </span>
-                    <span>Guarde documentos, exames e anotações em um só lugar.</span>
-                </li>
-                <li>
-                    <span class="check-circle">
-                        <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="3" fill="none">
-                            <polyline points="20 6 9 17 4 12"></polyline>
-                        </svg>
-                    </span>
-                    <span>Controles claros para todas as faixas etárias.</span>
-                </li>
-            </ul>
+            <div class="topbar-right">
+                <button type="button" class="btn-theme-header" onclick="alternarTema()">
+                    <span id="themeText">Tema escuro</span>
+                </button>
+                <span class="vertical-sep"></span>
+                <div class="user-menu">
+                    <div class="avatar-circle">RH</div>
+                    <span>Ex: Operador do RH (Matrícula: RH-001)</span>
+                </div>
+            </div>
+        </header>
 
-            <p class="support-text">Precisa de ajuda? <a href="#" class="link-strong">Fale com o suporte</a></p>
-        </section>
-
-        <section class="auth-card register-card">
-            <h2 class="auth-title">Crie sua conta</h2>
-            <p class="auth-subtitle">Preencha os dados abaixo para acessar seu prontuário digital.</p>
+        <main class="dashboard-content" style="max-width: 820px;">
+            <div class="welcome-row">
+                <div>
+                    <h1>Criar Conta para Usuário (Exclusivo RH)</h1>
+                    <p class="subtitle">Preencha os dados da pessoa e selecione se a conta pertence a um médico para gravar na tabela correspondente do banco de dados.</p>
+                </div>
+                <span class="badge-pill">Módulo RH</span>
+            </div>
 
             <p id="erroCadastro" class="error-banner hidden"></p>
+            <p id="notificacaoRota" class="route-banner hidden"></p>
 
-            <form id="cadastroForm" onsubmit="realizarCadastro(event)" novalidate>
-                <div class="form-group">
-                    <label for="nomeCadastro">Nome completo</label>
-                    <input type="text" id="nomeCadastro" placeholder="Seu nome e sobrenome" required>
-                </div>
-
-                <div class="form-group">
-                    <label for="emailCadastro">E-mail</label>
-                    <input type="email" id="emailCadastro" placeholder="nome@email.com" required>
-                </div>
-
-                <div class="form-group">
-                    <label for="senhaCadastro">Senha</label>
-                    <div class="input-with-action">
-                        <input type="password" id="senhaCadastro" placeholder="Crie uma senha segura" required>
-                        <button type="button" class="toggle-pass" onclick="mostrarSenha('senhaCadastro', this)">
-                            <span>Mostrar</span>
-                        </button>
+            <section class="card">
+                <form id="cadastroForm" onsubmit="realizarCadastro(event)" novalidate>
+                    <div class="form-group">
+                        <label>O usuário que está sendo cadastrado é médico?</label>
+                        <div class="toggle-group">
+                            <button type="button" id="btnNaoMedico" class="btn-toggle active" onclick="definirTipoMedicoCadastro(false)">Não (Cadastrar como Paciente / Geral)</button>
+                            <button type="button" id="btnSimMedico" class="btn-toggle" onclick="definirTipoMedicoCadastro(true)">Sim (Cadastrar como Médico)</button>
+                        </div>
+                        <input type="hidden" id="isMedicoInput" value="false">
                     </div>
-                    <small class="helper-text">Mínimo de 8 caracteres, incluindo letra maiúscula, minúscula e número.</small>
-                </div>
 
-                <div class="form-group">
-                    <label for="confirmarSenha">Confirmar senha</label>
-                    <div class="input-with-action">
-                        <input type="password" id="confirmarSenha" placeholder="Repita a senha" required>
-                        <button type="button" class="toggle-pass" onclick="mostrarSenha('confirmarSenha', this)">
-                            <span>Mostrar</span>
-                        </button>
+                    <div class="form-grid-2">
+                        <div class="form-group">
+                            <label for="nomeCadastro">Nome completo da pessoa</label>
+                            <input type="text" id="nomeCadastro" placeholder="Ex: Nome Sobrenome" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="emailCadastro">E-mail de acesso da pessoa</label>
+                            <input type="email" id="emailCadastro" placeholder="Ex: pessoa@exemplo.com" required>
+                        </div>
                     </div>
-                </div>
 
-                <div class="form-group checkbox-terms">
-                    <label class="checkbox-label">
-                        <input type="checkbox" id="aceiteTermos" required>
-                        <span>Ao criar sua conta, você concorda com os <a href="#" class="link-strong">Termos de Uso</a> e a <a href="#" class="link-strong">Política de Privacidade</a> do Prontuário Digital.</span>
-                    </label>
-                </div>
+                    <div id="camposExtrasMedico" class="hidden">
+                        <div class="form-grid-3">
+                            <div class="form-group">
+                                <label for="crmCadastro">Número do CRM</label>
+                                <input type="text" id="crmCadastro" placeholder="Ex: 000000">
+                            </div>
+                            <div class="form-group">
+                                <label for="ufCrmCadastro">UF do CRM</label>
+                                <input type="text" id="ufCrmCadastro" placeholder="Ex: PE" maxlength="2">
+                            </div>
+                            <div class="form-group">
+                                <label for="espCadastro">Especialidade Médica</label>
+                                <input type="text" id="espCadastro" placeholder="Ex: Clínica Geral">
+                            </div>
+                        </div>
+                    </div>
 
-                <button type="submit" class="btn-primary full-width">Criar minha conta</button>
+                    <div class="form-grid-2">
+                        <div class="form-group">
+                            <label for="senhaCadastro">Definir senha inicial</label>
+                            <div class="input-with-action">
+                                <input type="password" id="senhaCadastro" placeholder="Ex: SenhaInicial123" required>
+                                <button type="button" class="toggle-pass" onclick="mostrarSenha('senhaCadastro', this)">
+                                    <span>Mostrar</span>
+                                </button>
+                            </div>
+                            <small class="helper-text">Mínimo de 8 caracteres, letra maiúscula, minúscula e número.</small>
+                        </div>
 
-                <div class="divider">
-                    <span>Já tenho conta: <a href="index.html">entrar</a></span>
-                </div>
+                        <div class="form-group">
+                            <label for="confirmarSenha">Confirmar senha inicial</label>
+                            <div class="input-with-action">
+                                <input type="password" id="confirmarSenha" placeholder="Ex: SenhaInicial123" required>
+                                <button type="button" class="toggle-pass" onclick="mostrarSenha('confirmarSenha', this)">
+                                    <span>Mostrar</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
 
-                <div class="professional-box">
-                    <strong>Profissional de saúde</strong>
-                    <p>Se você é profissional de saúde, use este mesmo cadastro para acessar sua conta. Para atualizar prontuários de pacientes, você precisará comprovar atuação e local de trabalho em uma etapa posterior, sempre com autorização do paciente.</p>
-                </div>
-            </form>
-        </section>
-    </main>
+                    <div class="form-group checkbox-terms">
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="aceiteTermos" required>
+                            <span>Confirmo que os dados foram verificados pelo RH conforme os <a href="termos.html" class="link-strong">Termos de Uso</a>.</span>
+                        </label>
+                    </div>
+
+                    <button type="submit" class="btn-primary full-width">Criar Conta e Enviar Rota para o Banco</button>
+                </form>
+            </section>
+        </main>
+    </div>
 
     <script src="script.js"></script>
 </body>

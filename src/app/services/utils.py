@@ -1,10 +1,11 @@
 from functools import wraps
 from flask_jwt_extended import get_jwt_identity, verify_jwt_in_request
 from ..models import db, User, Rh, Medico, Historico
-from flask import abort
+from flask import abort, current_app
 from http import HTTPStatus
 from marshmallow import ValidationError
 from ..views import HistoricoSchema
+from itsdangerous import URLSafeTimedSerializer
 
 def require_roles(*args):
     def func(f):
@@ -44,3 +45,6 @@ def adicionar_historico(**kwargs):
     db.session.add(new_historic)
 
     return
+
+def gerar_token_senha():
+    return URLSafeTimedSerializer(current_app.config["SECRET_KEY"])
