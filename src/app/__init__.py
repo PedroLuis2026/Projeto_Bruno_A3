@@ -25,7 +25,7 @@ mail = Mail()
 def create_app(environment=os.environ["ENVIRONMENT"]):
     load_dotenv()
 
-    app = Flask(__name__, instance_relative_config=True)   
+    app = Flask(__name__)   
     app.config.from_object(f"app.config.{environment.title()}Config")
 
     cors.init_app(app)
@@ -36,20 +36,22 @@ def create_app(environment=os.environ["ENVIRONMENT"]):
     jwt.init_app(app)
     limiter.init_app(app)
     migrate.init_app(app, db)
-    
 
+    from .routes.auth import app as auth_bp
+
+    app.register_blueprint(auth_bp)
 
     @app.errorhandler(429)
     def handle_excess_requests(e):
         return {
             "code": 429,
-            "description": "Muitas tentativas de login detectadas.",
+            "description": "Muitas tentativas detectadas. Tente novamente mais tarde.",
         }, HTTPStatus.TOO_MANY_REQUESTS
 
     @app.errorhandler(HTTPException)
     def handle_exception(e):
         response = e.get_response()
-        response.data = json.dump(
+        response.data = json.dumps(
             {"code": e.code, "name": e.name, "description": e.description}
         )
         response.content_type = "application/json"

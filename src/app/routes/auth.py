@@ -1,196 +1,276 @@
 import datetime
 import secrets
 from http import HTTPStatus
+
 import sqlalchemy as sa
-from flask_mail import Message
-from itsdangerous import SignatureExpired, BadSignature
 from flask import Blueprint, abort, request
 from flask_jwt_extended import (
     create_access_token,
     create_refresh_token,
+    get_jwt,
     get_jwt_identity,
     jwt_required,
 )
+from flask_mail import Message
+from itsdangerous import BadSignature, SignatureExpired
 from marshmallow import ValidationError
 
-from .. import bcrypt, db, mail
-from ..models import Emails, Medico, Rh, Types, User
-from ..services import adicionar_historico, require_roles, gerar_token_senha
-from ..views import MedicoSchema, RhSchema, UserSchema, UpdateUserPasswordSchema
+from .. import bcrypt, db, limiter, mail
+from ..models import Emails, Types
+from ..services import (
+    adicionar_historico,
+    gerar_hash_codigo,
+    gerar_token_senha,
+    require_roles,
+)
+from ..views import (
+    LoginSchema,
+    MedicoSchema,
+    RhSchema,
+    UpdateUserPasswordSchema,
+    UserSchema,
+)
 
-app = Blueprint("auth", __name__, "/auth")
+app = Blueprint("auth", __name__, url_prefix="/auth")
 
 
 @app.route("/register", methods=["POST"])
 @jwt_required()
 @require_roles("rh")
 def register_user():
+    dados = request.get_json(silent=True)
+    if not isinstance(dados, dict):
+        abort(HTTPStatus.BAD_REQUEST, description="Corpo da requisição inválido.")
 
-    dados = request.json
     complement = dados.get("complement")
+    if complement not in ("usuario", "medico", "rh"):
+        abort(HTTPStatus.BAD_REQUEST, description="Tipo de usuário inválido ou ausente.")
 
-    if (
-        not complement
-        or "usuarios" not in complement
-        or "medicos" not in complement
-        or "rh" not in complement
-    ):
-        abort(HTTPStatus.BAD_REQUEST, description="Não passou dados o suficiente.")
-
-    type = db.session.execute(
+    type_obj = db.session.execute(
         sa.select(Types).where(Types.tipo == complement)
     ).scalar_one_or_none()
-    if not type:
+    if not type_obj:
         abort(
             HTTPStatus.INTERNAL_SERVER_ERROR,
             description="Ocorreu um erro interno no servidor.",
         )
 
+    email_data = dados.get("email")
+    if isinstance(email_data, str):
+        email_str = email_data.strip().lower()
+    elif isinstance(email_data, dict) and isinstance(email_data.get("email_name"), str):
+        email_str = email_data["email_name"].strip().lower()
+    else:
+        email_str = None
+
+    if not email_str:
+        abort(HTTPStatus.BAD_REQUEST, description="Email obrigatório.")
+
+    existing_email = db.session.execute(
+        sa.select(Emails).where(Emails.email_name == email_str)
+    ).scalar_one_or_none()
+    if existing_email:
+        abort(HTTPStatus.CONFLICT, description="Email já está sendo utilizado.")
+
+    schema_map = {
+        "usuario": UserSchema,
+        "medico": MedicoSchema,
+        "rh": RhSchema,
+    }
+
     try:
-        if complement == "usuario":
-            new_user = UserSchema(session=db.session).load(dados)
-            new_user.type_user_id = type.id
-
-        elif complement == "medico":
-            new_user = MedicoSchema(session=db.session).load(dados)
-            new_user.type_user_id = type.id
-
-        elif complement == "rh":
-            new_user = RhSchema(session=db.session).load(dados)
-            new_user.type_user_id = type.id
+        new_user = schema_map[complement](session=db.session).load(dados)
     except ValidationError as err:
         abort(HTTPStatus.BAD_REQUEST, description=str(err))
 
-    email = db.session.execute(
-        sa.select(Emails).where(Emails.email_name == dados["email"])
-    ).scalar_one_or_none()
-    if not email:
-        abort(HTTPStatus.NOT_FOUND, description="Email não localizado.")
-
-    new_user.email_id = email.id
-    new_user.password = bcrypt.generate_password_hash(dados["password"]).decode("utf-8")
+    new_user.type_user_id = type_obj.id
+    new_user.password = bcrypt.generate_password_hash(new_user.password).decode("utf-8")
 
     db.session.add(new_user)
     db.session.flush()
 
-    identity = get_jwt_identity()
+    identity = {"id": int(get_jwt_identity()), "type": get_jwt()["role"]}
 
     adicionar_historico(
         user=identity,
         entidade_id=new_user.id,
         entidade_nome=new_user.__tablename__,
         acao="cadastro de um novo usuário",
-        detalhes=f"foi feito o cadastro de um usuário na entidade {new_user.__tablename__} no email de {new_user.email.email_name}",
+        detalhes=(
+            f"Foi feito o cadastro de um usuário na entidade {new_user.__tablename__} "
+            f"no email de {new_user.email.email_name}"
+        ),
     )
 
     db.session.commit()
 
-    return {"message": "usuário criado com sucesso"}, HTTPStatus.CREATED
+    return {
+        "message": "Usuário criado com sucesso.",
+        "id": new_user.id,
+        "type": complement,
+    }, HTTPStatus.CREATED
 
 
 @app.route("/login", methods=["POST"])
+@limiter.limit("10 per minute")
 def login():
-    dados = request.json
+    dados = request.get_json(silent=True)
+    if not isinstance(dados, dict):
+        abort(HTTPStatus.BAD_REQUEST, description="Corpo da requisição inválido.")
 
-    if not dados or "email" not in dados or "senha" not in dados:
-        abort(HTTPStatus.BAD_REQUEST, description="Não passou dados o suficiente.")
+    try:
+        login_dados = LoginSchema().load(dados)
+    except ValidationError as err:
+        abort(HTTPStatus.BAD_REQUEST, description=str(err))
 
-    user_common = db.session.execute(
-        sa.select(User).join(User.email).where(Emails.email_name == dados["email"])
-    ).scalar_one_or_none()
-    user_medico = db.session.execute(
-        sa.select(Medico).join(Medico.email).where(Emails.email_name == dados["email"])
-    ).scalar_one_or_none()
-    user_rh = db.session.execute(
-        sa.select(Rh).join(Rh.email).where(Emails.email_name == dados["email"])
+    email_reg = db.session.execute(
+        sa.select(Emails).where(Emails.email_name == login_dados["email"])
     ).scalar_one_or_none()
 
-    user_logged = user_common or user_medico or user_rh
+    user_logged = (
+        (email_reg.usuario_email or email_reg.medico_email or email_reg.rh_email)
+        if email_reg
+        else None
+    )
 
-    if not user_logged:
-        abort(HTTPStatus.BAD_REQUEST, description="Nenhum usuário encontrado.")
+    if not user_logged or not bcrypt.check_password_hash(
+        user_logged.password, login_dados["password"]
+    ):
+        abort(HTTPStatus.UNAUTHORIZED, description="Email ou senha inválidos.")
 
-    identity_jwt = {"id": str(user_logged.id), "type": str(user_logged.__tablename__)}
+    if user_logged.status.lower() not in ("ativo", "ativa"):
+        abort(HTTPStatus.FORBIDDEN, description="Conta de usuário inativa.")
+
+    agora = datetime.datetime.now()
+    user_type = user_logged.type.tipo
 
     adicionar_historico(
+        user={"id": user_logged.id, "type": user_type},
         entidade_id=user_logged.id,
         entidade_nome=user_logged.__tablename__,
         acao="login efetivado com sucesso",
-        detalhes=f"O login foi feito por {user_logged.name} na data {datetime.datetime.now().date()} na hora {datetime.datetime.now().time()}",
+        detalhes=(
+            f"O login foi feito por {user_logged.name} na data "
+            f"{agora.strftime('%d/%m/%Y')} na hora {agora.strftime('%H:%M:%S')}"
+        ),
+    )
+    db.session.commit()
+
+    access = create_access_token(
+        identity=str(user_logged.id), additional_claims={"role": user_type}
+    )
+    refresh = create_refresh_token(
+        identity=str(user_logged.id), additional_claims={"role": user_type}
     )
 
-    access = create_access_token(identity=identity_jwt)
-    refresh = create_refresh_token(identity=identity_jwt)
-
-    return {"access_token": access, "refresh_token": refresh}, HTTPStatus.CREATED
+    return {
+        "access_token": access,
+        "refresh_token": refresh,
+        "user": UserSchema().dump(user_logged),
+    }, HTTPStatus.OK
 
 
 @app.route("/refresh", methods=["POST"])
 @jwt_required(refresh=True)
 def refresh():
-
     identity = get_jwt_identity()
-    access_token = create_access_token(identity=identity)
+    user_role = get_jwt().get("role")
+    if not user_role:
+        abort(HTTPStatus.UNAUTHORIZED, description="Token inválido.")
+
+    access_token = create_access_token(
+        identity=identity, additional_claims={"role": user_role}
+    )
     return {"access_token": access_token}, HTTPStatus.OK
 
 
 @app.route("/recover", methods=["POST"])
+@limiter.limit("5 per minute")
 def generate_code():
-    dados = request.get_json()
-    email = dados.get("email")
+    dados = request.get_json(silent=True)
+    if not isinstance(dados, dict):
+        abort(HTTPStatus.BAD_REQUEST, description="Corpo da requisição inválido.")
+
+    email_raw = dados.get("email")
+    email = email_raw.strip().lower() if isinstance(email_raw, str) else ""
     if not email:
-        abort(HTTPStatus.BAD_REQUEST, description="Email obrigatorio.")
+        abort(HTTPStatus.BAD_REQUEST, description="Email obrigatório.")
 
     email_valido = db.session.execute(
         sa.select(Emails).where(Emails.email_name == email)
     ).scalar_one_or_none()
 
-    user = None
-    if email_valido:
-        user = (
-            email_valido.medicos_emails
-            or email_valido.rh_emails
-            or email_valido.usuarios_emails
+    user = (
+        (
+            email_valido.medico_email
+            or email_valido.rh_email
+            or email_valido.usuario_email
         )
+        if email_valido
+        else None
+    )
 
     serializer = gerar_token_senha()
 
     if user:
         codigo = f"{secrets.randbelow(1_000_000):06d}"
+        codigo_hash = gerar_hash_codigo(email_valido.email_name, codigo)
 
-        verification_token = serializer.dumps({
-            "email": email_valido.email_name, "codigo": codigo
-        }, salt=user.password) 
+        verification_token = serializer.dumps(
+            {"email": email_valido.email_name, "codigo_hash": codigo_hash},
+            salt=user.password,
+        )
 
         msg = Message(
             subject="Código para troca de senha",
             recipients=[email_valido.email_name],
-            body=f"Seu código de verificação é: {codigo}.\nPossui uma válidade de 10 minutos."
+            body=(
+                f"Seu código de verificação é: {codigo}.\n"
+                "Possui uma validade de 10 minutos."
+            ),
         )
 
         mail.send(msg)
-
     else:
         verification_token = serializer.dumps(
-            {"email": email_valido.email_name, "codigo": "000000"},
-            salt=secrets.token_hex(16)
+            {"email": email, "codigo_hash": secrets.token_hex(32)},
+            salt=secrets.token_hex(16),
         )
 
     return {
-        "message": "Se o email foi posto corretamente, enviaremos um código de verificação para a troca da senha",
-        "verification_token": verification_token
+        "message": (
+            "Se o email foi posto corretamente, enviaremos um código de verificação "
+            "para a troca da senha."
+        ),
+        "verification_token": verification_token,
     }, HTTPStatus.OK
 
+
 @app.route("/update_password", methods=["PATCH"])
+@limiter.limit("5 per minute")
 def update_password():
+    dados = request.get_json(silent=True)
+    if not isinstance(dados, dict):
+        abort(HTTPStatus.BAD_REQUEST, description="Corpo da requisição inválido.")
+
     try:
-        update_user_dados = UpdateUserPasswordSchema().load(request.json)
+        update_user_dados = UpdateUserPasswordSchema().load(dados)
     except ValidationError as err:
         abort(HTTPStatus.BAD_REQUEST, description=str(err))
 
-    email_valido = db.session.execute(sa.select(Emails).where(Emails.email_name == update_user_dados["email"])).scalar_one_or_none()
+    email_valido = db.session.execute(
+        sa.select(Emails).where(Emails.email_name == update_user_dados["email"])
+    ).scalar_one_or_none()
 
-    user = (email_valido.rh_emails or email_valido.medicos_emails or email_valido.usuarios_emails) if email_valido else None
+    user = (
+        (
+            email_valido.rh_email
+            or email_valido.medico_email
+            or email_valido.usuario_email
+        )
+        if email_valido
+        else None
+    )
 
     if not user:
         abort(HTTPStatus.BAD_REQUEST, description="Código inválido ou expirado.")
@@ -199,22 +279,43 @@ def update_password():
 
     try:
         headers = serializer.loads(
-            update_user_dados["verification_token"],
-            salt=user.password,
-            max_age=600
+            update_user_dados["verification_token"], salt=user.password, max_age=600
+        )
+    except SignatureExpired:
+        abort(
+            HTTPStatus.BAD_REQUEST,
+            description="O código expirou. Solicite um novo código.",
+        )
+    except BadSignature:
+        abort(
+            HTTPStatus.BAD_REQUEST,
+            description="O código é inválido ou já foi utilizado.",
         )
 
-    except SignatureExpired:
-        abort(HTTPStatus.BAD_REQUEST, description="O código expirou. Solicite um novo código.")
-    except BadSignature:
-        abort(HTTPStatus.BAD_REQUEST, description="O código é inválido ou já foi utilizado.")
-
-    if headers["email"] != update_user_dados["email"] or not secrets.compare_digest(headers.get("codigo", ""), update_user_dados["codigo"]):
+    expected_hash = gerar_hash_codigo(
+        update_user_dados["email"], update_user_dados["codigo"]
+    )
+    if headers.get("email") != update_user_dados["email"] or not secrets.compare_digest(
+        headers.get("codigo_hash", ""), expected_hash
+    ):
         abort(HTTPStatus.BAD_REQUEST, description="Código de verificação incorreto.")
 
-    user.password = bcrypt.generate_password_hash(update_user_dados["new_password"]).decode('utf-8')
+    user.password = bcrypt.generate_password_hash(
+        update_user_dados["new_password"]
+    ).decode("utf-8")
+    user.atualizado = datetime.datetime.now()
+
+    adicionar_historico(
+        user={"id": user.id, "type": user.type.tipo},
+        entidade_id=user.id,
+        entidade_nome=user.__tablename__,
+        acao="redefinição de senha",
+        detalhes=(
+            f"A senha do usuário {user.name} ({user.email.email_name}) "
+            "foi redefinida."
+        ),
+    )
+
     db.session.commit()
 
-    return{
-        "message": "Senha redefinida por sucesso"
-    }, HTTPStatus.OK
+    return {"message": "Senha redefinida com sucesso."}, HTTPStatus.OK

@@ -10,11 +10,11 @@ class Config:
     JWT_ACCESS_TOKEN_EXPIRES = timedelta(minutes=15)
     JWT_REFRESH_TOKEN_EXPIRES = timedelta(days=30)
     RATELIMIT_STORAGE_URI = os.getenv("RATELIMIT_STORAGE")
-    RATELIMIT_DEFAULT = "200 per day", "50 per hour"
+    RATELIMIT_DEFAULT = "200 per day;50 per hour"
     MAIL_SERVER = os.getenv("MAIL_SERVER")
     MAIL_PORT = 587
     MAIL_USE_TLS = True
-    MAIL_USE_SSL = True
+    MAIL_USE_SSL = False
     MAIL_DEFAULT_SENDER = os.getenv("MAIL_DEFAULT_SENDER")
 
 
@@ -30,7 +30,7 @@ class DevelopmentConfig(Config):
     JWT_ACCESS_TOKEN_EXPIRES = timedelta(minutes=15)
     JWT_REFRESH_TOKEN_EXPIRES = timedelta(days=30)
     RATELIMIT_STORAGE_URI = "memory://"
-    RATELIMIT_DEFAULT = "200 per day", "50 per hour"
+    RATELIMIT_DEFAULT = "200 per day;50 per hour"
     MAIL_SERVER = "localhost"
     MAIL_PORT = 8025
     MAIL_USE_TLS = False

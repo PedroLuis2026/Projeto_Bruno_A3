@@ -1,50 +1,66 @@
+import hashlib
+import hmac
 from functools import wraps
-from flask_jwt_extended import get_jwt_identity, verify_jwt_in_request
-from ..models import db, User, Rh, Medico, Historico
-from flask import abort, current_app
 from http import HTTPStatus
-from marshmallow import ValidationError
-from ..views import HistoricoSchema
+
+from flask import abort, current_app
+from flask_jwt_extended import get_jwt, get_jwt_identity, verify_jwt_in_request
 from itsdangerous import URLSafeTimedSerializer
+from marshmallow import ValidationError
+
+from ..models import Medico, Rh, User, db
+from ..views import HistoricoSchema
+
 
 def require_roles(*args):
     def func(f):
         @wraps(f)
         def warped(*args_func, **kwargs):
             verify_jwt_in_request()
-            identity = get_jwt_identity()
+            user_id = int(get_jwt_identity())
+            user_type = get_jwt().get("role")
 
-            user_id = int(identity["id"])
-            user_type = identity["type"]
-
-            if user_type not in args:
+            if not user_type or user_type not in args:
                 abort(HTTPStatus.FORBIDDEN, description="Usuário não possui permissão.")
-            
-            if user_type == "usuarios":
-                user = db.session.get(User, user_id)
 
-            elif user_type == "medico":
-                user = db.session.get(Medico, user_id)
+            models = {
+                "usuario": User,
+                "medico": Medico,
+                "rh": Rh,
+            }
 
-            elif user_type == "rh":
-                user = db.session.get(Rh, user_id)
+            model = models.get(user_type)
+            if not model:
+                abort(
+                    HTTPStatus.BAD_REQUEST,
+                    description="Modelo de usuário não encontrado.",
+                )
 
-            if not user:
-                abort(HTTPStatus.NOT_FOUND, description="Usuário não encrontrado.")
+            user = db.get_or_404(model, user_id)
+            if user.status.lower() not in ("ativo", "ativa"):
+                abort(HTTPStatus.FORBIDDEN, description="Conta de usuário inativa.")
 
             return f(*args_func, **kwargs)
+
         return warped
+
     return func
+
 
 def adicionar_historico(**kwargs):
     try:
-        new_historic = HistoricoSchema(session=db.session).load(**kwargs)
+        new_historic = HistoricoSchema(session=db.session).load(kwargs)
     except ValidationError as err:
         abort(HTTPStatus.INTERNAL_SERVER_ERROR, description=str(err))
 
     db.session.add(new_historic)
 
-    return
 
 def gerar_token_senha():
     return URLSafeTimedSerializer(current_app.config["SECRET_KEY"])
+
+
+def gerar_hash_codigo(email: str, codigo: str) -> str:
+    secret = current_app.config["SECRET_KEY"].encode("utf-8")
+    payload = f"{email.strip().lower()}:{codigo.strip()}".encode("utf-8")
+    return hmac.new(secret, payload, hashlib.sha256).hexdigest()
