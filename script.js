@@ -11,7 +11,7 @@ const estadoInicial = {
     usuarios: [
         {
             id: 1,
-            nome: "Maria Oliveira",
+            nome: "Alexandre Lucas",
             email: "paciente@exemplo.com",
             tipo_user_id: 1,
             perfil: "paciente",
@@ -27,7 +27,7 @@ const estadoInicial = {
         },
         {
             id: 2,
-            nome: "Dr. Rafael Mendes",
+            nome: "Dr. Alexandre Lucas",
             email: "medico@exemplo.com",
             tipo_user_id: 2,
             perfil: "medico",
@@ -47,7 +47,7 @@ const estadoInicial = {
         },
         {
             id: 3,
-            nome: "Juliana Costa",
+            nome: "Alexandre Lucas",
             email: "rh@exemplo.com",
             tipo_user_id: 3,
             perfil: "rh",
@@ -109,7 +109,7 @@ const estadoInicial = {
     autorizacoes: [
         {
             id: 401,
-            nome: "Dr. Rafael Mendes",
+            nome: "Dr. Alexandre Lucas",
             registro: "CRM 123456-PE",
             especialidade: "Clínica Geral"
         }
@@ -137,7 +137,7 @@ const estadoInicial = {
     chamados_suporte: [
         {
             id: 601,
-            nome: "Maria Oliveira",
+            nome: "Alexandre Lucas",
             email: "paciente@exemplo.com",
             categoria: "status_farmacia",
             assunto: "Consulta de horário para retirada",
@@ -176,16 +176,16 @@ function mostrarToast(mensagem, tipo = "sucesso") {
 }
 
 function obterBancoLocal() {
-    const salvo = localStorage.getItem("bancoProntuarioV3");
+    const salvo = localStorage.getItem("bancoProntuarioV4");
     if (!salvo) {
-        localStorage.setItem("bancoProntuarioV3", JSON.stringify(estadoInicial));
+        localStorage.setItem("bancoProntuarioV4", JSON.stringify(estadoInicial));
         return JSON.parse(JSON.stringify(estadoInicial));
     }
     return JSON.parse(salvo);
 }
 
 function salvarBancoLocal(dados) {
-    localStorage.setItem("bancoProntuarioV3", JSON.stringify(dados));
+    localStorage.setItem("bancoProntuarioV4", JSON.stringify(dados));
 }
 
 function obterUsuarioLogado() {
@@ -315,7 +315,7 @@ function solicitarImpressao(entidade, entidadeId) {
             <p>Atesto, para os devidos fins, que <strong>${escaparHtml(paciente?.nome || "Paciente")}</strong> (${escaparHtml(paciente?.email || "")}) esteve sob atendimento médico nesta data, necessitando de afastamento de suas atividades pelo período indicado pelo profissional assistente.</p>
             <p style="margin-top: 24px;"><strong>Data de emissão:</strong> ${dataAtual}</p>
             <div style="margin-top: 48px; border-top: 1px solid #333; width: 280px; padding-top: 8px;">
-                <strong>Dr. Rafael Mendes</strong><br>CRM 123456-PE · Clínica Geral
+                <strong>Dr. Alexandre Lucas</strong><br>CRM 123456-PE · Clínica Geral
             </div>
         `;
     } else if (entidade === "receita_itens") {
