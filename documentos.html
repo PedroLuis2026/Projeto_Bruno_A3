@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Veris Saúde - Atestados e Documentos</title>
+    <title>Veris Saúde - Documentos</title>
     <link rel="stylesheet" href="style.css">
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%278%27 fill=%27%2310b981%27/%3E%3Cpolygon points=%2716,6 25,11 25,21 16,26 7,21 7,11%27 fill=%27none%27 stroke=%27%23042117%27 stroke-width=%272.5%27/%3E%3C/svg%3E">
 </head>
@@ -26,7 +26,7 @@
                 <a href="prontuario.html" class="nav-item"><span>Meu prontuário</span></a>
                 <a href="medicamentos.html" class="nav-item"><span>Medicamentos e Farmácia</span></a>
                 <a href="exames.html" class="nav-item"><span>Exames e OCR</span></a>
-                <a href="documentos.html" class="nav-item active"><span>Documentos e Atestados</span></a>
+                <a href="documentos.html" class="nav-item active"><span>Documentos</span></a>
             </nav>
         </div>
 
@@ -39,8 +39,8 @@
 
             <div class="account-links">
                 <a href="suporte.html" class="nav-item"><span>Falar com o suporte</span></a>
-                <a href="termos.html" class="nav-item"><span>Termos de uso</span></a>
-                <a href="index.html" class="nav-item"><span>Sair da conta</span></a>
+                <a href="termos.html" class="nav-item"><span>Termos de uso (LGPD)</span></a>
+                <a href="index.html" class="nav-item" onclick="realizarLogout(event)"><span>Sair da conta</span></a>
             </div>
         </div>
     </aside>
@@ -50,7 +50,7 @@
             <div class="breadcrumb">
                 <a href="dashboard.html">Área do paciente</a>
                 <span class="sep">&rsaquo;</span>
-                <strong>Atestados e Documentos</strong>
+                <strong>Documentos</strong>
             </div>
 
             <div class="topbar-right">
@@ -59,8 +59,8 @@
                 </button>
                 <span class="vertical-sep"></span>
                 <div class="user-menu">
-                    <div class="avatar-circle">A</div>
-                    <span>Alexandre Lucas</span>
+                    <div class="avatar-circle" id="headerAvatar">-</div>
+                    <span id="headerUserName">Carregando...</span>
                 </div>
             </div>
         </header>
@@ -68,82 +68,65 @@
         <main class="dashboard-content">
             <div class="welcome-row">
                 <div>
-                    <h1>Atestados e Documentos Médicos</h1>
-                    <p class="subtitle">Consulte, arquive e emita seus atestados médicos e comprovantes de atendimento.</p>
+                    <h1>Documentos e Atestados</h1>
+                    <p class="subtitle">Envie arquivos médicos criptografados (PDF, PNG ou JPG) e baixe seus documentos arquivados a qualquer momento.</p>
                 </div>
-                <button type="button" class="btn-primary" onclick="alternarPainelAtestado()">
-                    Emitir Atestado Médico
-                </button>
             </div>
 
-            <p id="notificacaoRota" class="route-banner hidden"></p>
-
-            <section id="painelAtestado" class="card hidden" style="margin-bottom: 24px;">
-                <div class="card-header-between">
-                    <h2>Atestado Médico Digital</h2>
-                    <span class="badge-pill">Documento Válido</span>
-                </div>
-                <p class="card-desc" style="margin-top: 8px;">Prévia pronta para emissão e impressão em PDF.</p>
-
-                <div class="info-table" style="margin: 16px 0;">
-                    <div class="info-row">
-                        <strong>Paciente</strong>
-                        <span id="atestadoPacienteInfo">Alexandre Lucas</span>
-                    </div>
-                    <div class="info-row">
-                        <strong>Profissional Responsável</strong>
-                        <span>Dr. Alexandre Lucas (CRM 123456-PE)</span>
-                    </div>
-                    <div class="info-row">
-                        <strong>Finalidade</strong>
-                        <span>Atestado de comparecimento e repouso médico</span>
-                    </div>
-                    <div class="info-row">
-                        <strong>Descrição</strong>
-                        <span>Atesto para os devidos fins que o paciente esteve sob atendimento médico nesta data, necessitando de afastamento de suas atividades pelo período indicado pelo profissional.</span>
-                    </div>
-                </div>
-
-                <div style="display: flex; gap: 10px; flex-wrap: wrap;">
-                    <button type="button" class="btn-primary" onclick="solicitarImpressao('atestado_medico', 1)">
-                        Imprimir / Salvar PDF
-                    </button>
-                    <button type="button" class="btn-outline-sm" onclick="alternarPainelAtestado()">
-                        Fechar Prévia
-                    </button>
-                </div>
-            </section>
+            <p id="erroDocumentos" class="error-banner hidden"></p>
 
             <section class="card" style="margin-bottom: 24px;">
-                <h2 class="section-heading">Registrar Novo Documento ou Atestado</h2>
+                <h2 class="section-heading">Enviar Novo Documento</h2>
                 <form onsubmit="adicionarDocumento(event)" novalidate>
                     <div class="form-grid-3">
                         <div class="form-group">
-                            <label for="docNomeArquivo">Nome do documento</label>
-                            <input type="text" id="docNomeArquivo" placeholder="Ex: Atestado Médico - Consulta" required>
+                            <label for="docArquivo">Arquivo (PDF, PNG ou JPG — máx. 10MB)</label>
+                            <input type="file" id="docArquivo" accept=".pdf,.png,.jpg,.jpeg" required>
                         </div>
                         <div class="form-group">
-                            <label for="docMimeType">Formato</label>
-                            <select id="docMimeType" class="select-input">
-                                <option value="application/pdf">PDF (application/pdf)</option>
-                                <option value="image/png">Imagem PNG (image/png)</option>
-                                <option value="image/jpeg">Imagem JPG (image/jpeg)</option>
+                            <label for="docTipo">Tipo de Documento</label>
+                            <select id="docTipo" class="select-input">
+                                <option value="atestado">Atestado Médico</option>
+                                <option value="exame">Exame</option>
+                                <option value="receita">Receita</option>
+                                <option value="comprovante">Comprovante</option>
+                                <option value="outro">Outro</option>
                             </select>
                         </div>
                         <div class="form-group">
-                            <label for="docData">Data de emissão</label>
-                            <input type="text" id="docData" placeholder="Ex: 04/12/2026" required>
+                            <label for="docData">Data de Emissão (opcional)</label>
+                            <input type="date" id="docData" class="select-input">
                         </div>
                     </div>
 
-                    <button type="submit" class="btn-primary">Salvar Documento</button>
+                    <div class="form-group" style="max-width: 320px;">
+                        <label for="docDiagnosticoId">ID do Diagnóstico vinculado (opcional)</label>
+                        <input type="number" id="docDiagnosticoId" placeholder="Ex: 1" min="1">
+                    </div>
+
+                    <button type="submit" id="btnEnviarDocumento" class="btn-primary">Enviar Documento</button>
                 </form>
             </section>
 
             <section class="card">
-                <h2 class="section-heading">Documentos e Atestados Arquivados</h2>
-                <p class="card-desc">Lista de atestados e comprovantes vinculados à sua conta.</p>
-                <div id="listaDocumentosPage" class="item-list" style="margin-top: 16px; margin-bottom: 0;"></div>
+                <div class="card-header-between" style="margin-bottom: 14px;">
+                    <div>
+                        <h2 class="section-heading" style="margin-bottom: 4px;">Documentos Arquivados</h2>
+                        <p class="card-desc">Arquivos protegidos e vinculados à sua conta.</p>
+                    </div>
+                    <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                        <select id="filtroTipoDocumento" class="select-input" style="width: auto; padding: 8px 12px;" onchange="carregarDocumentosPaciente()">
+                            <option value="">Todos os tipos</option>
+                            <option value="atestado">Atestados</option>
+                            <option value="exame">Exames</option>
+                            <option value="receita">Receitas</option>
+                            <option value="comprovante">Comprovantes</option>
+                            <option value="outro">Outros</option>
+                        </select>
+                        <button type="button" class="btn-outline-sm" onclick="carregarDocumentosPaciente()">Atualizar</button>
+                    </div>
+                </div>
+                <div id="listaDocumentosPage" class="item-list" style="margin-bottom: 0;"></div>
             </section>
         </main>
     </div>

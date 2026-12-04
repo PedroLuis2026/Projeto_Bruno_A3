@@ -26,7 +26,7 @@
                 <a href="prontuario.html" class="nav-item"><span>Meu prontuário</span></a>
                 <a href="medicamentos.html" class="nav-item"><span>Medicamentos e Farmácia</span></a>
                 <a href="exames.html" class="nav-item active"><span>Exames e OCR</span></a>
-                <a href="documentos.html" class="nav-item"><span>Documentos e Atestados</span></a>
+                <a href="documentos.html" class="nav-item"><span>Documentos</span></a>
             </nav>
         </div>
 
@@ -40,7 +40,7 @@
             <div class="account-links">
                 <a href="suporte.html" class="nav-item"><span>Falar com o suporte</span></a>
                 <a href="termos.html" class="nav-item"><span>Termos de uso (LGPD)</span></a>
-                <a href="index.html" class="nav-item"><span>Sair da conta</span></a>
+                <a href="index.html" class="nav-item" onclick="realizarLogout(event)"><span>Sair da conta</span></a>
             </div>
         </div>
     </aside>
@@ -59,8 +59,8 @@
                 </button>
                 <span class="vertical-sep"></span>
                 <div class="user-menu">
-                    <div class="avatar-circle">A</div>
-                    <span>Alexandre Lucas</span>
+                    <div class="avatar-circle" id="headerAvatar">-</div>
+                    <span id="headerUserName">Carregando...</span>
                 </div>
             </div>
         </header>
@@ -69,42 +69,45 @@
             <div class="welcome-row">
                 <div>
                     <h1>Exames e Leitura Automática (OCR)</h1>
-                    <p class="subtitle">Reúna seus resultados laboratoriais, receitas digitalizadas e exames de imagem para acompanhamento médico.</p>
+                    <p class="subtitle">Envie resultados laboratoriais ou exames digitalizados, acione o processamento OCR e gere relatórios em PDF.</p>
                 </div>
             </div>
 
+            <p id="erroExames" class="error-banner hidden"></p>
+
+            <section id="painelResultadoOcr" class="card hidden" style="margin-bottom: 24px;">
+                <div class="card-header-between" style="margin-bottom: 12px;">
+                    <h2 class="section-heading" style="margin-bottom: 0;">Resultado da Leitura OCR</h2>
+                    <button type="button" class="btn-outline-sm" onclick="document.getElementById('painelResultadoOcr').classList.add('hidden')">Fechar</button>
+                </div>
+                <div id="conteudoResultadoOcr" class="item-list" style="margin-bottom: 0;"></div>
+            </section>
+
             <div class="form-grid-2" style="align-items: start;">
                 <section class="card">
-                    <h2 class="section-heading">Exames Processados</h2>
-                    <p class="card-desc" style="margin-bottom: 14px;">Arquivos já digitalizados e disponíveis no seu histórico.</p>
+                    <div class="card-header-between" style="margin-bottom: 14px;">
+                        <h2 class="section-heading" style="margin-bottom: 0;">Meus Exames Registrados</h2>
+                        <button type="button" class="btn-outline-sm" onclick="carregarExamesPaciente()">Atualizar</button>
+                    </div>
                     <div id="listaExamesPage" class="item-list" style="margin-bottom: 0;"></div>
                 </section>
 
                 <section class="card">
-                    <h2 class="section-heading">Enviar Novo Exame</h2>
-                    <form onsubmit="adicionarExame(event)">
+                    <h2 class="section-heading">Registrar / Enviar Novo Exame</h2>
+                    <form onsubmit="adicionarExame(event)" novalidate>
                         <div class="form-group">
-                            <label for="exaTitulo">Nome do Exame</label>
+                            <label for="exaTitulo">Título do Exame</label>
                             <input type="text" id="exaTitulo" placeholder="Ex: Hemograma Completo" required>
                         </div>
-                        <div class="form-grid-2">
-                            <div class="form-group">
-                                <label for="exaData">Data de Realização</label>
-                                <input type="text" id="exaData" placeholder="Ex: 04/12/2026" required>
-                            </div>
-                            <div class="form-group">
-                                <label for="exaMotor">Motor de Leitura (OCR)</label>
-                                <select id="exaMotor" class="select-input">
-                                    <option value="Tesseract-OCR v5">Tesseract-OCR v5</option>
-                                    <option value="OCR Clínico Padrão">OCR Clínico Padrão</option>
-                                </select>
-                            </div>
+                        <div class="form-group">
+                            <label for="exaData">Data de Realização</label>
+                            <input type="date" id="exaData" class="select-input" required>
                         </div>
                         <div class="form-group">
-                            <label for="exaArquivo">Arquivo do Resultado (PDF ou Imagem)</label>
+                            <label for="exaArquivo">Arquivo do Exame (PDF, PNG ou JPG — opcional, máx. 10MB)</label>
                             <input type="file" id="exaArquivo" accept=".pdf,.png,.jpg,.jpeg">
                         </div>
-                        <button type="submit" class="btn-primary full-width">Enviar e Processar Exame</button>
+                        <button type="submit" id="btnEnviarExame" class="btn-primary full-width">Enviar Exame</button>
                     </form>
                 </section>
             </div>

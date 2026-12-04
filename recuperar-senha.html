@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Veris Saúde - Esqueci Minha Senha</title>
+    <title>Veris Saúde - Recuperar Senha</title>
     <link rel="stylesheet" href="style.css">
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%278%27 fill=%27%2310b981%27/%3E%3Cpolygon points=%2716,6 25,11 25,21 16,26 7,21 7,11%27 fill=%27none%27 stroke=%27%23042117%27 stroke-width=%272.5%27/%3E%3C/svg%3E">
 </head>
@@ -26,20 +26,51 @@
                 <span class="brand-name">Veris Saúde</span>
             </div>
 
-            <h1 class="auth-title center">Recuperar acesso</h1>
-            <p class="auth-subtitle center">Informe o e-mail da sua conta para prosseguir para a tela de redefinição de senha.</p>
+            <h1 class="auth-title center" id="tituloRecuperacao">Recuperar acesso</h1>
+            <p class="auth-subtitle center" id="subtituloRecuperacao">Informe o e-mail da sua conta para receber o código de verificação.</p>
 
             <p id="erroRecuperacao" class="error-banner hidden"></p>
-            <p id="notificacaoRota" class="route-banner hidden"></p>
+            <p id="sucessoRecuperacao" class="route-banner hidden"></p>
 
             <form id="formSolicitarCodigo" onsubmit="solicitarCodigoRecuperacao(event)" novalidate>
                 <div class="form-group">
                     <label for="emailRecuperacao">E-mail da conta</label>
-                    <input type="email" id="emailRecuperacao" placeholder="Ex: usuario@exemplo.com" required>
+                    <input type="email" id="emailRecuperacao" placeholder="Ex: usuario@clinica.com" autocomplete="email" required>
                 </div>
 
-                <button type="submit" class="btn-primary full-width">Continuar para trocar senha</button>
-                <a href="index.html" class="btn-outline full-width" style="margin-top: 10px; text-align: center; display: block;">Voltar para o login</a>
+                <button type="submit" id="btnEnviarCodigo" class="btn-primary full-width">Enviar código de verificação</button>
+                <a href="index.html" class="btn-outline full-width" style="margin-top: 10px;">Voltar para o login</a>
+            </form>
+
+            <form id="formRedefinirSenha" class="hidden" onsubmit="redefinirSenha(event)" novalidate>
+                <div class="form-group">
+                    <label for="codigoVerificacao">Código de verificação (6 dígitos)</label>
+                    <input type="text" id="codigoVerificacao" placeholder="Ex: 123456" maxlength="6" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="novaSenhaRec">Nova senha</label>
+                    <div class="input-with-action">
+                        <input type="password" id="novaSenhaRec" placeholder="Ex: NovaSenha123" required>
+                        <button type="button" class="toggle-pass" onclick="mostrarSenha('novaSenhaRec', this)">
+                            <span>Mostrar</span>
+                        </button>
+                    </div>
+                    <small class="helper-text">Mínimo 8 caracteres, com 1 maiúscula, 1 minúscula e 1 número.</small>
+                </div>
+
+                <div class="form-group">
+                    <label for="confirmarNovaSenhaRec">Confirmar nova senha</label>
+                    <div class="input-with-action">
+                        <input type="password" id="confirmarNovaSenhaRec" placeholder="Repita a nova senha" required>
+                        <button type="button" class="toggle-pass" onclick="mostrarSenha('confirmarNovaSenhaRec', this)">
+                            <span>Mostrar</span>
+                        </button>
+                    </div>
+                </div>
+
+                <button type="submit" id="btnSalvarNovaSenha" class="btn-primary full-width">Salvar nova senha</button>
+                <button type="button" class="btn-outline full-width" style="margin-top: 10px;" onclick="voltarPassoRecuperacao()">Informar outro e-mail</button>
             </form>
 
             <p class="support-text center">Não tem mais acesso ao e-mail? <a href="suporte.html" class="link-strong">Fale com o suporte</a></p>

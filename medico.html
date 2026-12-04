@@ -22,15 +22,23 @@
 
             <p class="sidebar-section-title">ESPAÇO DO MÉDICO</p>
             <nav class="sidebar-nav">
-                <a href="medico.html" class="nav-item active"><span>Prescrições e OCR</span></a>
+                <a href="#" id="navMedAtendimento" class="nav-item active" onclick="alternarAbaMedico('atendimento', event)"><span>Atendimento e Pacientes</span></a>
+                <a href="#" id="navMedFicha" class="nav-item" onclick="alternarAbaMedico('ficha', event)"><span>Ficha, CID-10 e Alergias</span></a>
+                <a href="#" id="navMedReceitas" class="nav-item" onclick="alternarAbaMedico('receitas', event)"><span>Receitas e Farmácia</span></a>
             </nav>
         </div>
 
         <div class="sidebar-bottom">
+            <div class="help-card">
+                <strong>Acesso por Consentimento</strong>
+                <p>Pela LGPD, somente pacientes que autorizaram seu CRM aparecem na busca clínica.</p>
+                <a href="termos.html" class="card-link">Ver diretrizes LGPD &rarr;</a>
+            </div>
+
             <div class="account-links">
                 <a href="ajuda.html" class="nav-item"><span>Central de ajuda</span></a>
                 <a href="suporte.html" class="nav-item"><span>Falar com o suporte</span></a>
-                <a href="index.html" class="nav-item"><span>Sair da conta</span></a>
+                <a href="index.html" class="nav-item" onclick="realizarLogout(event)"><span>Sair da conta</span></a>
             </div>
         </div>
     </aside>
@@ -40,7 +48,7 @@
             <div class="breadcrumb">
                 <span>Área do médico</span>
                 <span class="sep">&rsaquo;</span>
-                <strong>Prescrições e Farmácia</strong>
+                <strong id="medBreadcrumbAtual">Atendimento e Pacientes</strong>
             </div>
 
             <div class="topbar-right">
@@ -49,8 +57,8 @@
                 </button>
                 <span class="vertical-sep"></span>
                 <div class="user-menu">
-                    <div class="avatar-circle">A</div>
-                    <span>Dr. Alexandre Lucas</span>
+                    <div class="avatar-circle" id="headerAvatar">-</div>
+                    <span id="headerUserName">Médico</span>
                 </div>
             </div>
         </header>
@@ -58,86 +66,227 @@
         <main class="dashboard-content">
             <div class="welcome-row">
                 <div>
-                    <h1>Portal de Prescrição e Validação OCR</h1>
-                    <p class="subtitle">Cadastre itens na receita médica, emita atestados e acompanhe o status de retirada na farmácia.</p>
+                    <h1>Portal Clínico do Médico</h1>
+                    <p class="subtitle">Localize pacientes autorizados, atualize ficha médica, diagnósticos (CID-10) e alergias, emita receitas e acompanhe a farmácia.</p>
                 </div>
-                <button type="button" class="btn-primary" onclick="solicitarImpressao('atestado_medico', 1)">
-                    Emitir Atestado Médico
-                </button>
             </div>
 
             <p id="erroMedico" class="error-banner hidden"></p>
-            <p id="notificacaoRota" class="route-banner hidden"></p>
+            <p id="avisoAutorizacaoMedico" class="route-banner hidden"></p>
 
-            <section class="card" style="margin-bottom: 24px;">
-                <h2 class="section-heading">Localizar Paciente por E-mail</h2>
-                <form onsubmit="buscarPacienteMedico(event)" class="form-grid-3" novalidate>
-                    <div class="form-group" style="grid-column: span 2; margin-bottom: 0;">
-                        <input type="email" id="emailBuscaMedico" placeholder="Ex: paciente@exemplo.com" value="paciente@exemplo.com" required>
+            <input type="hidden" id="medPacienteId">
+
+            <section id="bannerPacienteSelecionadoMedico" class="card hidden" style="margin-bottom: 24px;">
+                <div class="card-header-between">
+                    <div>
+                        <span class="badge-pill">Paciente em Atendimento</span>
+                        <h2 id="medPacienteNome" style="margin-top: 8px;">-</h2>
+                        <p class="card-desc">
+                            <span id="medPacienteEmail">-</span> &middot;
+                            Escopos autorizados: <strong id="medPacienteEscopos">-</strong>
+                        </p>
                     </div>
-                    <button type="submit" class="btn-primary">Buscar Paciente</button>
-                </form>
-            </section>
-
-            <section class="card" style="margin-bottom: 24px;">
-                <h2 class="section-heading">Nova Prescrição Médica</h2>
-                <form onsubmit="prescreverReceitaMedico(event)" novalidate>
-                    <div class="form-grid-3">
-                        <div class="form-group">
-                            <label for="medRecDescricao">Medicamento</label>
-                            <input type="text" id="medRecDescricao" placeholder="Ex: Amoxicilina" required>
-                        </div>
-                        <div class="form-group">
-                            <label for="medRecDosagem">Dosagem / Concentração</label>
-                            <input type="text" id="medRecDosagem" placeholder="Ex: 500mg" required>
-                        </div>
-                        <div class="form-group">
-                            <label for="medRecVia">Via de Administração</label>
-                            <input type="text" id="medRecVia" placeholder="Ex: Via Oral" required>
-                        </div>
+                    <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                        <button type="button" class="btn-primary" onclick="imprimirProntuarioPacienteMedico()">
+                            Imprimir Prontuário (PDF)
+                        </button>
+                        <button type="button" class="btn-outline-sm" onclick="recarregarPacienteSelecionadoMedico()">
+                            Atualizar Dados
+                        </button>
+                        <button type="button" class="btn-outline-sm" onclick="alternarAbaMedico('atendimento')">
+                            Trocar Paciente
+                        </button>
                     </div>
-
-                    <div class="form-grid-3">
-                        <div class="form-group">
-                            <label for="medRecFreq">Frequência</label>
-                            <input type="text" id="medRecFreq" placeholder="Ex: A cada 8 horas" required>
-                        </div>
-                        <div class="form-group">
-                            <label for="medRecDuracao">Duração do Tratamento</label>
-                            <input type="text" id="medRecDuracao" placeholder="Ex: 7 dias" required>
-                        </div>
-                        <div class="form-group">
-                            <label for="medRecQtd">Quantidade Prescrita</label>
-                            <input type="text" id="medRecQtd" placeholder="Ex: 1 caixa (21 comprimidos)" required>
-                        </div>
-                    </div>
-
-                    <div class="form-group">
-                        <label for="medRecOrientacoes">Orientações Adicionais</label>
-                        <input type="text" id="medRecOrientacoes" placeholder="Ex: Tomar após as refeições">
-                    </div>
-
-                    <button type="submit" class="btn-primary">Salvar Prescrição</button>
-                </form>
-            </section>
-
-            <section class="card">
-                <h2 class="section-heading">Controle de Status na Farmácia e Impressão</h2>
-                <div class="table-wrapper">
-                    <table class="data-table">
-                        <thead>
-                            <tr>
-                                <th>Item / Dosagem</th>
-                                <th>Frequência / Duração</th>
-                                <th>Status Atual na Farmácia</th>
-                                <th>Alterar Status</th>
-                                <th>Impressão</th>
-                            </tr>
-                        </thead>
-                        <tbody id="tabelaMedicamentosMedico"></tbody>
-                    </table>
                 </div>
             </section>
+
+            <!-- ABA 1: ATENDIMENTO E BUSCA DE PACIENTES -->
+            <div id="abaMedAtendimento">
+                <section class="card" style="margin-bottom: 24px;">
+                    <h2 class="section-heading">Localizar Paciente Autorizado</h2>
+                    <p class="card-desc" style="margin-bottom: 14px;">Busque por e-mail ou Cartão SUS (CNS), ou deixe em branco para listar todos os pacientes que concederam autorização ao seu CRM.</p>
+                    <form onsubmit="buscarPacientesMedico(event)" class="form-grid-3" novalidate>
+                        <div class="form-group" style="margin-bottom: 0;">
+                            <select id="buscaMedicoTipo" class="select-input">
+                                <option value="email">Buscar por E-mail</option>
+                                <option value="cns">Buscar por CNS (15 dígitos)</option>
+                            </select>
+                        </div>
+                        <div class="form-group" style="margin-bottom: 0;">
+                            <input type="text" id="buscaMedicoValor" placeholder="Digite o e-mail, CNS ou deixe vazio">
+                        </div>
+                        <button type="submit" class="btn-primary">Buscar Pacientes</button>
+                    </form>
+
+                    <div id="listaPacientesMedico" class="item-list" style="margin-top: 16px; margin-bottom: 0;"></div>
+                </section>
+            </div>
+
+            <!-- ABA 2: FICHA, CID-10 E ALERGIAS -->
+            <div id="abaMedFicha" class="hidden">
+                <section id="avisoSemPacienteFicha" class="card" style="margin-bottom: 24px;">
+                    <h2 class="section-heading">Nenhum paciente selecionado</h2>
+                    <p class="card-desc" style="margin-bottom: 16px;">Para editar a ficha médica, diagnósticos (CID-10) e alergias, selecione primeiro um paciente autorizado na aba de atendimento.</p>
+                    <button type="button" class="btn-primary" onclick="alternarAbaMedico('atendimento')">Ir para Busca de Pacientes</button>
+                </section>
+
+                <div id="conteudoFichaMedico" class="hidden">
+                    <section id="secaoFichaMedica" class="card" style="margin-bottom: 24px;">
+                        <h2 class="section-heading">Ficha Médica do Paciente</h2>
+                        <form onsubmit="salvarFichaPacienteMedico(event)" novalidate>
+                            <div class="form-grid-3">
+                                <div class="form-group">
+                                    <label for="medFichaCns">Cartão SUS (CNS — 15 dígitos)</label>
+                                    <input type="text" id="medFichaCns" placeholder="Ex: 700102938475681" maxlength="15">
+                                </div>
+                                <div class="form-group">
+                                    <label for="medFichaTipoSanguineo">Tipo Sanguíneo</label>
+                                    <select id="medFichaTipoSanguineo" class="select-input">
+                                        <option value="">Não informado</option>
+                                        <option value="A+">A+</option>
+                                        <option value="A-">A-</option>
+                                        <option value="B+">B+</option>
+                                        <option value="B-">B-</option>
+                                        <option value="AB+">AB+</option>
+                                        <option value="AB-">AB-</option>
+                                        <option value="O+">O+</option>
+                                        <option value="O-">O-</option>
+                                    </select>
+                                </div>
+                                <div class="form-group" style="justify-content: flex-end;">
+                                    <button type="submit" class="btn-primary full-width">Salvar Ficha Médica</button>
+                                </div>
+                            </div>
+                        </form>
+                    </section>
+
+                    <div class="form-grid-2" style="align-items: start; margin-bottom: 24px;">
+                        <section class="card">
+                            <h2 class="section-heading">Diagnósticos (CID-10)</h2>
+                            <div id="medListaDiagnosticos" class="item-list"></div>
+
+                            <div class="divider"><span>Registrar novo diagnóstico</span></div>
+                            <form onsubmit="adicionarDiagnosticoMedico(event)" novalidate>
+                                <div class="form-grid-2">
+                                    <div class="form-group">
+                                        <label for="medDiagCid">Código CID-10</label>
+                                        <input type="text" id="medDiagCid" placeholder="Ex: E11" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="medDiagDescricao">Descrição</label>
+                                        <input type="text" id="medDiagDescricao" placeholder="Ex: Diabetes mellitus tipo 2" required>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label for="medDiagObs">Observações (opcional)</label>
+                                    <input type="text" id="medDiagObs" placeholder="Ex: Em acompanhamento trimestral">
+                                </div>
+                                <button type="submit" class="btn-primary full-width">Adicionar Diagnóstico</button>
+                            </form>
+                        </section>
+
+                        <section class="card">
+                            <h2 class="section-heading">Alergias</h2>
+                            <div id="medListaAlergias" class="item-list"></div>
+
+                            <div class="divider"><span>Registrar nova alergia</span></div>
+                            <form onsubmit="adicionarAlergiaMedico(event)" novalidate>
+                                <div class="form-grid-2">
+                                    <div class="form-group">
+                                        <label for="medAlergSubstancia">Substância</label>
+                                        <input type="text" id="medAlergSubstancia" placeholder="Ex: Dipirona" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="medAlergGravidade">Gravidade</label>
+                                        <select id="medAlergGravidade" class="select-input">
+                                            <option value="leve">Leve</option>
+                                            <option value="moderada">Moderada</option>
+                                            <option value="grave">Grave</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label for="medAlergObs">Observações (opcional)</label>
+                                    <input type="text" id="medAlergObs" placeholder="Ex: Reação cutânea relatada">
+                                </div>
+                                <button type="submit" class="btn-primary full-width">Adicionar Alergia</button>
+                            </form>
+                        </section>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ABA 3: RECEITAS E FARMÁCIA -->
+            <div id="abaMedReceitas" class="hidden">
+                <section id="avisoSemPacienteReceitas" class="card" style="margin-bottom: 24px;">
+                    <h2 class="section-heading">Nenhum paciente selecionado</h2>
+                    <p class="card-desc" style="margin-bottom: 16px;">Selecione um paciente autorizado antes de emitir novas prescrições ou acompanhar receitas na farmácia.</p>
+                    <button type="button" class="btn-primary" onclick="alternarAbaMedico('atendimento')">Ir para Busca de Pacientes</button>
+                </section>
+
+                <div id="conteudoReceitasMedico" class="hidden">
+                    <section id="secaoPrescricoes" class="card" style="margin-bottom: 24px;">
+                        <h2 class="section-heading">Prescrição Médica</h2>
+                        <p class="card-desc" style="margin-bottom: 14px;">Crie uma nova receita para o paciente ou adicione um novo medicamento a uma receita ativa já existente.</p>
+                        <form id="formPrescricaoMedico" onsubmit="prescreverReceitaMedico(event)" novalidate>
+                            <div class="form-grid-2">
+                                <div class="form-group">
+                                    <label for="medReceitaDestino">Destino da Prescrição</label>
+                                    <select id="medReceitaDestino" class="select-input" onchange="atualizarDestinoReceitaMedico()">
+                                        <option value="nova">Criar Nova Receita</option>
+                                    </select>
+                                </div>
+                                <div class="form-group" id="grupoValidadeReceita">
+                                    <label for="medRecValidade">Validade da Receita (dias)</label>
+                                    <input type="number" id="medRecValidade" value="15" min="1" max="365" required>
+                                </div>
+                            </div>
+
+                            <div class="form-grid-3">
+                                <div class="form-group">
+                                    <label for="medRecDescricao">Medicamento</label>
+                                    <input type="text" id="medRecDescricao" placeholder="Ex: Amoxicilina" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="medRecDosagem">Dosagem / Concentração</label>
+                                    <input type="text" id="medRecDosagem" placeholder="Ex: 500mg" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="medRecVia">Via de Administração</label>
+                                    <input type="text" id="medRecVia" placeholder="Ex: Via Oral" required>
+                                </div>
+                            </div>
+
+                            <div class="form-grid-3">
+                                <div class="form-group">
+                                    <label for="medRecFreq">Frequência</label>
+                                    <input type="text" id="medRecFreq" placeholder="Ex: A cada 8 horas" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="medRecDuracao">Duração do Tratamento</label>
+                                    <input type="text" id="medRecDuracao" placeholder="Ex: 7 dias" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="medRecQtd">Quantidade Prescrita</label>
+                                    <input type="text" id="medRecQtd" placeholder="Ex: 1 caixa (21 comprimidos)" required>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="medRecOrientacoes">Orientações Adicionais</label>
+                                <input type="text" id="medRecOrientacoes" placeholder="Ex: Tomar após as refeições">
+                            </div>
+
+                            <button type="submit" class="btn-primary">Salvar Prescrição</button>
+                        </form>
+                    </section>
+
+                    <section class="card">
+                        <h2 class="section-heading">Receitas do Paciente e Status na Farmácia</h2>
+                        <div id="listaReceitasMedico" class="item-list" style="margin-top: 14px; margin-bottom: 0; gap: 16px;"></div>
+                    </section>
+                </div>
+            </div>
         </main>
     </div>
 

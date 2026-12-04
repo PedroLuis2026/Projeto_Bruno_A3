@@ -26,7 +26,7 @@
                 <a href="prontuario.html" class="nav-item"><span>Meu prontuário</span></a>
                 <a href="medicamentos.html" class="nav-item active"><span>Medicamentos e Farmácia</span></a>
                 <a href="exames.html" class="nav-item"><span>Exames e OCR</span></a>
-                <a href="documentos.html" class="nav-item"><span>Documentos e Atestados</span></a>
+                <a href="documentos.html" class="nav-item"><span>Documentos</span></a>
             </nav>
         </div>
 
@@ -40,7 +40,7 @@
             <div class="account-links">
                 <a href="suporte.html" class="nav-item"><span>Falar com o suporte</span></a>
                 <a href="termos.html" class="nav-item"><span>Termos de uso (LGPD)</span></a>
-                <a href="index.html" class="nav-item"><span>Sair da conta</span></a>
+                <a href="index.html" class="nav-item" onclick="realizarLogout(event)"><span>Sair da conta</span></a>
             </div>
         </div>
     </aside>
@@ -59,8 +59,8 @@
                 </button>
                 <span class="vertical-sep"></span>
                 <div class="user-menu">
-                    <div class="avatar-circle">A</div>
-                    <span>Alexandre Lucas</span>
+                    <div class="avatar-circle" id="headerAvatar">-</div>
+                    <span id="headerUserName">Carregando...</span>
                 </div>
             </div>
         </header>
@@ -69,34 +69,25 @@
             <div class="welcome-row">
                 <div>
                     <h1>Prescrições e Receituário Digital</h1>
-                    <p class="subtitle">Consulte suas receitas prescritas por médicos autorizados e acompanhe a retirada na farmácia.</p>
+                    <p class="subtitle">Consulte suas receitas emitidas por médicos autorizados, acompanhe a dispensação na farmácia e baixe o PDF oficial.</p>
                 </div>
-                <button type="button" class="btn-outline-sm" onclick="consultarStatusFarmaciaRota()">
-                    Atualizar Status na Farmácia
-                </button>
+                <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                    <select id="filtroStatusReceita" class="select-input" style="width: auto; padding: 8px 12px;" onchange="carregarMedicamentosPaciente()">
+                        <option value="">Todos os status</option>
+                        <option value="ativa">Ativas</option>
+                        <option value="dispensada">Dispensadas</option>
+                        <option value="cancelada">Canceladas</option>
+                        <option value="expirada">Expiradas</option>
+                    </select>
+                    <button type="button" class="btn-outline-sm" onclick="carregarMedicamentosPaciente()">
+                        Atualizar Lista
+                    </button>
+                </div>
             </div>
 
-            <section class="card">
-                <div class="card-header-between" style="margin-bottom: 14px;">
-                    <h2 class="section-heading" style="margin-bottom: 0;">Receitas Digitais Registradas</h2>
-                    <span class="badge-pill">Somente Leitura</span>
-                </div>
-                <div class="table-wrapper">
-                    <table class="data-table">
-                        <thead>
-                            <tr>
-                                <th>Medicamento e Dosagem</th>
-                                <th>Posologia</th>
-                                <th>Quantidade</th>
-                                <th>Status na Farmácia</th>
-                                <th>Receita</th>
-                            </tr>
-                        </thead>
-                        <tbody id="tabelaMedicamentosPage"></tbody>
-                    </table>
-                </div>
-                <p class="card-desc" style="margin-top: 14px;">Novas prescrições médicas só podem ser inseridas por profissionais habilitados através do Portal do Médico.</p>
-            </section>
+            <p id="erroMedicamentos" class="error-banner hidden"></p>
+
+            <div id="listaReceitasPage" class="item-list" style="gap: 18px;"></div>
         </main>
     </div>
 

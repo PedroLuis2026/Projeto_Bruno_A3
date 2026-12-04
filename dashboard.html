@@ -26,7 +26,7 @@
                 <a href="prontuario.html" class="nav-item"><span>Meu prontuário</span></a>
                 <a href="medicamentos.html" class="nav-item"><span>Medicamentos e Farmácia</span></a>
                 <a href="exames.html" class="nav-item"><span>Exames e OCR</span></a>
-                <a href="documentos.html" class="nav-item"><span>Documentos e Atestados</span></a>
+                <a href="documentos.html" class="nav-item"><span>Documentos</span></a>
             </nav>
         </div>
 
@@ -40,7 +40,7 @@
             <div class="account-links">
                 <a href="suporte.html" class="nav-item"><span>Falar com o suporte</span></a>
                 <a href="termos.html" class="nav-item"><span>Termos de uso (LGPD)</span></a>
-                <a href="index.html" class="nav-item"><span>Sair da conta</span></a>
+                <a href="index.html" class="nav-item" onclick="realizarLogout(event)"><span>Sair da conta</span></a>
             </div>
         </div>
     </aside>
@@ -59,8 +59,8 @@
                 </button>
                 <span class="vertical-sep"></span>
                 <div class="user-menu">
-                    <div class="avatar-circle">A</div>
-                    <span>Alexandre Lucas</span>
+                    <div class="avatar-circle" id="headerAvatar">-</div>
+                    <span id="headerUserName">Carregando...</span>
                 </div>
             </div>
         </header>
@@ -68,20 +68,20 @@
         <main class="dashboard-content">
             <div class="welcome-row">
                 <div>
-                    <h1>Olá! Bem-vindo à Veris Saúde</h1>
-                    <p class="subtitle">Acompanhe suas prescrições na farmácia, exames digitalizados, atestados médicos e autorizações de acesso.</p>
+                    <h1 id="dashSaudacao">Bem-vindo à Veris Saúde</h1>
+                    <p class="subtitle">Acompanhe o resumo das suas receitas na farmácia, exames, documentos e autorizações de acesso (LGPD).</p>
                 </div>
-                <a href="documentos.html" class="btn-primary">Ver Atestados e Documentos</a>
+                <span id="dashStatusConta" class="badge-pill">Conta ativa</span>
             </div>
 
-            <p id="notificacaoRota" class="route-banner hidden"></p>
+            <p id="erroDashboard" class="error-banner hidden"></p>
 
             <section class="card" style="margin-bottom: 24px;">
                 <div class="card-header-between">
                     <div>
                         <span class="badge-pill">Status Atual na Farmácia</span>
-                        <h2 id="campoStatusFarmacia" style="margin-top: 10px;">Disponível para retirada</h2>
-                        <p class="card-desc">Acompanhe em tempo real a liberação dos medicamentos prescritos pelo seu médico.</p>
+                        <h2 id="campoStatusFarmacia" style="margin-top: 10px;">Carregando...</h2>
+                        <p class="card-desc">Acompanhe a liberação dos seus medicamentos prescritos sem expor dados clínicos nesta tela.</p>
                     </div>
                     <a href="medicamentos.html" class="btn-outline-sm">Ver detalhes na farmácia</a>
                 </div>
@@ -90,11 +90,11 @@
             <section class="form-grid-2" style="margin-bottom: 24px;">
                 <div class="card">
                     <div class="card-header-between">
-                        <span class="badge-pill">Medicamentos</span>
+                        <span class="badge-pill">Receitas e Medicamentos</span>
                         <a href="medicamentos.html" class="card-link">Abrir &rarr;</a>
                     </div>
-                    <h2 id="tituloMedicamentos" style="margin-top: 12px;">1 item prescrito</h2>
-                    <p id="descMedicamentos" class="card-desc">Consulte dosagens, horários, orientações e situação de retirada na farmácia.</p>
+                    <h2 id="tituloMedicamentos" style="margin-top: 12px;">-</h2>
+                    <p id="descMedicamentos" class="card-desc">Carregando resumo de prescrições...</p>
                 </div>
 
                 <div class="card">
@@ -102,39 +102,38 @@
                         <span class="badge-pill">Exames e OCR</span>
                         <a href="exames.html" class="card-link">Abrir &rarr;</a>
                     </div>
-                    <h2 id="tituloExames" style="margin-top: 12px;">1 arquivo processado</h2>
-                    <p id="descExames" class="card-desc">Envie receitas ou exames digitalizados para leitura automática via OCR.</p>
+                    <h2 id="tituloExames" style="margin-top: 12px;">-</h2>
+                    <p id="descExames" class="card-desc">Carregando resumo de exames...</p>
                 </div>
 
                 <div class="card">
                     <div class="card-header-between">
-                        <span class="badge-pill">Documentos e Atestados</span>
+                        <span class="badge-pill">Documentos Arquivados</span>
                         <a href="documentos.html" class="card-link">Abrir &rarr;</a>
                     </div>
-                    <h2 id="tituloDocumentos" style="margin-top: 12px;">1 documento arquivado</h2>
-                    <p id="descDocumentos" class="card-desc">Acesse, envie e imprima seus atestados médicos e comprovantes de atendimento.</p>
+                    <h2 id="tituloDocumentos" style="margin-top: 12px;">-</h2>
+                    <p id="descDocumentos" class="card-desc">Carregando resumo de documentos...</p>
                 </div>
 
                 <div class="card">
                     <div class="card-header-between">
-                        <span class="badge-pill">Privacidade e Acesso</span>
+                        <span class="badge-pill">Consentimento LGPD</span>
                         <a href="prontuario.html" class="card-link">Gerenciar &rarr;</a>
                     </div>
-                    <h2 style="margin-top: 12px;">Profissionais Autorizados</h2>
-                    <p id="statusAutorizacao" class="card-desc">Dr. Alexandre Lucas (CRM 123456-PE)</p>
+                    <h2 id="tituloAutorizacoes" style="margin-top: 12px;">-</h2>
+                    <p id="statusAutorizacao" class="card-desc">Carregando autorizações ativas...</p>
                 </div>
             </section>
 
             <section class="card">
-                <h2 class="section-heading">Ações Rápidas do Paciente</h2>
-                <p class="card-desc">Atalhos diretos para as principais funções da sua conta.</p>
-                <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px;">
-                    <a href="prontuario.html" class="btn-outline-sm">Consultar Meu Prontuário</a>
-                    <a href="medicamentos.html" class="btn-outline-sm">Conferir Receitas e Farmácia</a>
-                    <a href="exames.html" class="btn-outline-sm">Enviar Novo Exame (OCR)</a>
-                    <a href="documentos.html" class="btn-outline-sm">Emitir Atestado Médico</a>
-                    <a href="ajuda.html" class="btn-outline-sm">Central de Ajuda</a>
+                <div class="card-header-between" style="margin-bottom: 14px;">
+                    <div>
+                        <h2 class="section-heading" style="margin-bottom: 4px;">Profissionais e Farmácias Autorizados</h2>
+                        <p class="card-desc">Somente quem está listado abaixo possui consentimento ativo para acessar seus dados conforme o escopo escolhido.</p>
+                    </div>
+                    <a href="prontuario.html" class="btn-primary">Gerenciar Autorizações</a>
                 </div>
+                <div id="listaAutorizacoesDashboard" class="item-list" style="margin-bottom: 0;"></div>
             </section>
         </main>
     </div>

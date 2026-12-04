@@ -33,16 +33,16 @@
         <section class="register-info">
             <span class="badge-pill">Atendimento e Suporte · DPO</span>
             <h1 class="hero-title">Como podemos ajudar você hoje?</h1>
-            <p class="hero-subtitle">Envie uma solicitação para a equipe técnica, tire dúvidas de acesso ou exerça seus direitos de privacidade previstos na LGPD.</p>
+            <p class="hero-subtitle">Envie uma solicitação para a equipe técnica, tire dúvidas sobre receitas e farmácia ou exerça seus direitos de titular previstos na LGPD.</p>
 
             <ul class="feature-list">
                 <li>
                     <span class="check-circle">&#10003;</span>
-                    <span>Auxílio com contas, recuperação de acesso e perfis (Paciente, Médico ou RH).</span>
+                    <span>Auxílio com acesso, contas e recuperação de senha.</span>
                 </li>
                 <li>
                     <span class="check-circle">&#10003;</span>
-                    <span>Suporte para leitura automática de exames e receitas (OCR).</span>
+                    <span>Acompanhamento de pedidos e dispensação na farmácia.</span>
                 </li>
                 <li>
                     <span class="check-circle">&#10003;</span>
@@ -55,32 +55,25 @@
 
         <section class="auth-card register-card">
             <h2 class="auth-title">Fale com o suporte</h2>
-            <p class="auth-subtitle">Preencha os campos abaixo para registrar seu chamado.</p>
+            <p class="auth-subtitle">Preencha os campos abaixo para registrar seu chamado na plataforma.</p>
 
             <p id="erroSuporte" class="error-banner hidden"></p>
-            <p id="notificacaoRota" class="route-banner hidden"></p>
+            <p id="sucessoSuporte" class="route-banner hidden"></p>
 
             <form id="suporteForm" onsubmit="enviarChamadoSuporte(event)" novalidate>
-                <div class="form-grid-2">
-                    <div class="form-group">
-                        <label for="supNome">Seu nome</label>
-                        <input type="text" id="supNome" placeholder="Ex: Alexandre Lucas" required>
-                    </div>
-
-                    <div class="form-group">
-                        <label for="supEmail">E-mail para retorno</label>
-                        <input type="email" id="supEmail" placeholder="Ex: usuario@clinica.com" required>
-                    </div>
+                <div class="form-group">
+                    <label for="supEmail">E-mail para contato</label>
+                    <input type="email" id="supEmail" placeholder="Ex: usuario@clinica.com" required>
                 </div>
 
                 <div class="form-group">
                     <label for="supCategoria">Categoria do atendimento</label>
                     <select id="supCategoria" class="select-input">
-                        <option value="duvida_acesso">Problemas de Acesso / Conta</option>
-                        <option value="erro_ocr">Revisão de Leitura Automática (OCR)</option>
+                        <option value="acesso">Problemas de Acesso / Conta</option>
                         <option value="status_farmacia">Andamento de Pedido na Farmácia</option>
-                        <option value="lgpd_dpo">Privacidade e Direitos LGPD (DPO)</option>
-                        <option value="outros">Outros Assuntos Técnicos</option>
+                        <option value="lgpd_titular">Privacidade e Direitos LGPD (Titular)</option>
+                        <option value="tecnico">Suporte Técnico / OCR</option>
+                        <option value="outro">Outros Assuntos</option>
                     </select>
                 </div>
 
@@ -94,13 +87,14 @@
                     <textarea id="supMensagem" rows="4" class="textarea-input" placeholder="Descreva sua dúvida ou solicitação..." required></textarea>
                 </div>
 
-                <button type="submit" class="btn-primary full-width">Enviar chamado</button>
+                <button type="submit" id="btnEnviarSuporte" class="btn-primary full-width">Enviar chamado</button>
             </form>
 
             <div class="divider" style="margin-bottom: 16px;">
-                <span>Chamados registrados nesta sessão</span>
+                <span>Meus chamados registrados</span>
             </div>
 
+            <p id="avisoChamadosSuporte" class="card-desc" style="margin-bottom: 10px;"></p>
             <div id="listaChamadosSuporte" class="item-list" style="margin-bottom: 0;"></div>
         </section>
     </main>

@@ -22,16 +22,18 @@
 
             <p class="sidebar-section-title">ESPAÇO DO RH</p>
             <nav class="sidebar-nav">
-                <a href="rh.html" class="nav-item active"><span>Usuários e Auditoria</span></a>
-                <a href="cadastro.html" class="nav-item"><span>Página de Cadastro</span></a>
+                <a href="rh.html" class="nav-item active"><span>Contas e Auditoria</span></a>
+                <a href="cadastro.html" class="nav-item"><span>Tela de Cadastro</span></a>
+                <a href="#secaoChamadosRH" class="nav-item"><span>Chamados de Suporte</span></a>
+                <a href="#secaoAuditoriaRH" class="nav-item"><span>Auditoria LGPD</span></a>
             </nav>
         </div>
 
         <div class="sidebar-bottom">
             <div class="account-links">
                 <a href="ajuda.html" class="nav-item"><span>Central de ajuda</span></a>
-                <a href="suporte.html" class="nav-item"><span>Falar com o suporte</span></a>
-                <a href="index.html" class="nav-item"><span>Sair da conta</span></a>
+                <a href="termos.html" class="nav-item"><span>Termos (LGPD)</span></a>
+                <a href="index.html" class="nav-item" onclick="realizarLogout(event)"><span>Sair da conta</span></a>
             </div>
         </div>
     </aside>
@@ -41,7 +43,7 @@
             <div class="breadcrumb">
                 <span>Área do RH</span>
                 <span class="sep">&rsaquo;</span>
-                <strong>Gestão de Contas e Auditoria</strong>
+                <strong>Gestão de Contas, Suporte e Auditoria</strong>
             </div>
 
             <div class="topbar-right">
@@ -50,8 +52,8 @@
                 </button>
                 <span class="vertical-sep"></span>
                 <div class="user-menu">
-                    <div class="avatar-circle">R</div>
-                    <span>Equipe de RH</span>
+                    <div class="avatar-circle" id="headerAvatar">-</div>
+                    <span id="headerUserName">Carregando...</span>
                 </div>
             </div>
         </header>
@@ -59,59 +61,68 @@
         <main class="dashboard-content">
             <div class="welcome-row">
                 <div>
-                    <h1>Gestão de Usuários e Auditoria</h1>
-                    <p class="subtitle">Cadastre pacientes, médicos e novos membros da equipe de RH, além de acompanhar o histórico de auditoria.</p>
+                    <h1>Gestão de Contas e Auditoria (RH)</h1>
+                    <p class="subtitle">Cadastre e gerencie contas (Paciente, Médico, Farmácia e RH), acompanhe chamados de suporte e emita relatórios de auditoria administrativa e de segurança.</p>
                 </div>
-                <button type="button" class="btn-outline-sm" onclick="carregarHistoricoAuditoriaRota()">
-                    Atualizar Auditoria
-                </button>
+                <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                    <button type="button" class="btn-primary" onclick="imprimirAuditoriaRH()">
+                        Imprimir Auditoria (PDF)
+                    </button>
+                    <button type="button" class="btn-outline-sm" onclick="carregarPaginaRH()">
+                        Atualizar Tudo
+                    </button>
+                </div>
             </div>
 
             <p id="erroRH" class="error-banner hidden"></p>
-            <p id="notificacaoRota" class="route-banner hidden"></p>
+            <p id="sucessoRH" class="route-banner hidden"></p>
 
             <section class="card" style="margin-bottom: 24px;">
                 <h2 class="section-heading">Cadastrar Novo Usuário</h2>
                 <form id="formRhUsuario" onsubmit="registrarUsuarioPeloRH(event)" novalidate>
                     <div class="form-group">
                         <label>Perfil da conta</label>
-                        <input type="hidden" id="rhTipoUsuario" value="paciente">
-                        <div class="profile-selector" role="group" aria-label="Selecionar perfil do usuário">
-                            <button type="button" id="rhBtnPaciente" class="profile-option active" onclick="selecionarPerfilRH('paciente')" aria-pressed="true">
+                        <input type="hidden" id="rhTipoUsuario" value="usuario">
+                        <div class="profile-selector" style="grid-template-columns: repeat(4, minmax(0, 1fr));" role="group" aria-label="Selecionar perfil do usuário">
+                            <button type="button" id="rhBtnUsuario" class="profile-option active" onclick="selecionarPerfilRH('usuario')" aria-pressed="true">
                                 <strong>Paciente</strong>
-                                <span>Conta comum</span>
+                                <span>usuario</span>
                             </button>
                             <button type="button" id="rhBtnMedico" class="profile-option" onclick="selecionarPerfilRH('medico')" aria-pressed="false">
                                 <strong>Médico</strong>
-                                <span>Com CRM e especialidade</span>
+                                <span>CRM + UF</span>
+                            </button>
+                            <button type="button" id="rhBtnFarmacia" class="profile-option" onclick="selecionarPerfilRH('farmacia')" aria-pressed="false">
+                                <strong>Farmácia</strong>
+                                <span>CRF + UF</span>
                             </button>
                             <button type="button" id="rhBtnRH" class="profile-option" onclick="selecionarPerfilRH('rh')" aria-pressed="false">
-                                <strong>Usuário RH</strong>
-                                <span>Gestão de contas</span>
+                                <strong>RH</strong>
+                                <span>Gestão</span>
                             </button>
                         </div>
                     </div>
 
                     <div class="form-grid-3">
                         <div class="form-group">
-                            <label for="rhNome">Nome completo</label>
+                            <label for="rhNome">Nome completo (mín. 6 letras)</label>
                             <input type="text" id="rhNome" placeholder="Ex: Alexandre Lucas" required>
                         </div>
                         <div class="form-group">
                             <label for="rhEmail">E-mail</label>
-                            <input type="email" id="rhEmail" placeholder="Ex: carlos@clinica.com" required>
+                            <input type="email" id="rhEmail" placeholder="Ex: usuario@clinica.com" required>
                         </div>
                         <div class="form-group">
                             <label for="rhSenha">Senha inicial</label>
-                            <input type="password" id="rhSenha" placeholder="Mínimo 8 caracteres" required>
+                            <input type="password" id="rhSenha" placeholder="Ex: SenhaForte123" required>
                         </div>
                     </div>
 
                     <div id="rhCamposMedico" class="hidden">
                         <div class="form-grid-3">
                             <div class="form-group">
-                                <label for="rhCrm">CRM</label>
-                                <input type="text" id="rhCrm" placeholder="Ex: 123456">
+                                <label for="rhCrm">CRM (4–10 dígitos)</label>
+                                <input type="text" id="rhCrm" placeholder="Ex: 123456" maxlength="10">
                             </div>
                             <div class="form-group">
                                 <label for="rhUfCrm">UF do CRM</label>
@@ -124,15 +135,25 @@
                         </div>
                     </div>
 
-                    <div id="rhCamposRH" class="hidden">
+                    <div id="rhCamposFarmacia" class="hidden">
                         <div class="form-grid-2">
                             <div class="form-group">
-                                <label for="rhMatricula">Matrícula RH</label>
-                                <input type="text" id="rhMatricula" placeholder="Ex: RH-002">
+                                <label for="rhCrf">CRF (4–10 dígitos)</label>
+                                <input type="text" id="rhCrf" placeholder="Ex: 54321" maxlength="10">
                             </div>
                             <div class="form-group">
-                                <label for="rhSetor">Setor</label>
-                                <input type="text" id="rhSetor" placeholder="Ex: Administração / RH">
+                                <label for="rhUfCrf">UF do CRF</label>
+                                <input type="text" id="rhUfCrf" placeholder="Ex: PE" maxlength="2">
+                            </div>
+                        </div>
+                        <div class="form-grid-2">
+                            <div class="form-group">
+                                <label for="rhCnpj">CNPJ (opcional, 14 dígitos)</label>
+                                <input type="text" id="rhCnpj" placeholder="Ex: 12345678000199" maxlength="14">
+                            </div>
+                            <div class="form-group">
+                                <label for="rhEstabelecimento">Nome do Estabelecimento</label>
+                                <input type="text" id="rhEstabelecimento" placeholder="Ex: Farmácia Central">
                             </div>
                         </div>
                     </div>
@@ -142,19 +163,58 @@
             </section>
 
             <section class="card" style="margin-bottom: 24px;">
-                <h2 class="section-heading">Usuários Cadastrados</h2>
-                <p class="card-desc">Pacientes, médicos e membros do RH ativos no sistema.</p>
-                <div id="listaUsuariosRH" class="item-list" style="margin-top: 16px; margin-bottom: 0;"></div>
+                <div class="card-header-between" style="margin-bottom: 14px;">
+                    <div>
+                        <h2 class="section-heading" style="margin-bottom: 4px;">Contas Cadastradas</h2>
+                        <p class="card-desc">Ative ou inative contas; ao inativar, o back-end revoga as sessões automaticamente.</p>
+                    </div>
+                    <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                        <select id="rhFiltroTipoConta" class="select-input" style="width: auto; padding: 8px 12px;" onchange="carregarContasRH()">
+                            <option value="">Todos os perfis</option>
+                            <option value="usuario">Paciente</option>
+                            <option value="medico">Médico</option>
+                            <option value="farmacia">Farmácia</option>
+                            <option value="rh">RH</option>
+                        </select>
+                        <select id="rhFiltroStatusConta" class="select-input" style="width: auto; padding: 8px 12px;" onchange="carregarContasRH()">
+                            <option value="">Todos os status</option>
+                            <option value="ativo">Ativas</option>
+                            <option value="inativo">Inativas</option>
+                        </select>
+                    </div>
+                </div>
+                <div id="listaUsuariosRH" class="item-list" style="margin-bottom: 0;"></div>
             </section>
 
-            <section class="card">
-                <h2 class="section-heading">Histórico de Auditoria</h2>
-                <div class="table-wrapper" style="margin-top: 16px;">
+            <section id="secaoChamadosRH" class="card" style="margin-bottom: 24px;">
+                <div class="card-header-between" style="margin-bottom: 14px;">
+                    <div>
+                        <h2 class="section-heading" style="margin-bottom: 4px;">Chamados de Suporte e Solicitações LGPD</h2>
+                        <p class="card-desc">Acompanhe e atualize o andamento dos chamados abertos pelos usuários.</p>
+                    </div>
+                    <button type="button" class="btn-outline-sm" onclick="carregarChamadosRH()">Atualizar Chamados</button>
+                </div>
+                <div id="listaChamadosRH" class="item-list" style="margin-bottom: 0;"></div>
+            </section>
+
+            <section id="secaoAuditoriaRH" class="card">
+                <div class="card-header-between" style="margin-bottom: 14px;">
+                    <div>
+                        <h2 class="section-heading" style="margin-bottom: 4px;">Histórico de Auditoria (Administrativo e Segurança)</h2>
+                        <p class="card-desc">Logs gerados exclusivamente pelo back-end, sem exposição de dados clínicos.</p>
+                    </div>
+                    <select id="rhFiltroCategoriaAuditoria" class="select-input" style="width: auto; padding: 8px 12px;" onchange="carregarAuditoriaRH()">
+                        <option value="">Todas as categorias permitidas</option>
+                        <option value="administrativo">Administrativo</option>
+                        <option value="seguranca">Segurança</option>
+                    </select>
+                </div>
+                <div class="table-wrapper">
                     <table class="data-table">
                         <thead>
                             <tr>
                                 <th>ID</th>
-                                <th>Usuário</th>
+                                <th>Categoria</th>
                                 <th>Ação</th>
                                 <th>Entidade</th>
                                 <th>Data / Hora</th>
