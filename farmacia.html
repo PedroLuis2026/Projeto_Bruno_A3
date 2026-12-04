@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Veris Saúde - Área da Farmácia</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%278%27 fill=%27%2310b981%27/%3E%3Cpolygon points=%2716,6 25,11 25,21 16,26 7,21 7,11%27 fill=%27none%27 stroke=%27%23042117%27 stroke-width=%272.5%27/%3E%3C/svg%3E">
+</head>
+<body class="dashboard-body">
+
+    <aside class="sidebar">
+        <div>
+            <div class="brand-header sidebar-brand">
+                <div class="logo-box">
+                    <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none">
+                        <polygon points="12 2 21 7 21 17 12 22 3 17 3 7 12 2"></polygon>
+                    </svg>
+                </div>
+                <span class="brand-name">Veris<br>Saúde</span>
+            </div>
+
+            <p class="sidebar-section-title">ESPAÇO DA FARMÁCIA</p>
+            <nav class="sidebar-nav">
+                <a href="#" id="navFarmReceitas" class="nav-item active" onclick="alternarAbaFarmacia('receitas', event)"><span>Receitas Autorizadas</span></a>
+                <a href="#" id="navFarmCatalogo" class="nav-item" onclick="alternarAbaFarmacia('catalogo', event)"><span>Catálogo de Medicamentos</span></a>
+            </nav>
+        </div>
+
+        <div class="sidebar-bottom">
+            <div class="help-card">
+                <strong>Escopo Restrito (LGPD)</strong>
+                <p>O perfil Farmácia acessa apenas receitas autorizadas pelo paciente, sem visualização de prontuário ou exames.</p>
+                <a href="termos.html" class="card-link">Ver termos LGPD &rarr;</a>
+            </div>
+
+            <div class="account-links">
+                <a href="ajuda.html" class="nav-item"><span>Central de ajuda</span></a>
+                <a href="suporte.html" class="nav-item"><span>Falar com o suporte</span></a>
+                <a href="index.html" class="nav-item" onclick="realizarLogout(event)"><span>Sair da conta</span></a>
+            </div>
+        </div>
+    </aside>
+
+    <div class="main-wrapper">
+        <header class="topbar">
+            <div class="breadcrumb">
+                <span>Área da farmácia</span>
+                <span class="sep">&rsaquo;</span>
+                <strong id="farmBreadcrumbAtual">Receitas Autorizadas</strong>
+            </div>
+
+            <div class="topbar-right">
+                <button type="button" class="btn-theme-header" onclick="alternarTema()">
+                    <span id="themeText">Tema escuro</span>
+                </button>
+                <span class="vertical-sep"></span>
+                <div class="user-menu">
+                    <div class="avatar-circle" id="headerAvatar">-</div>
+                    <span id="headerUserName">Farmácia</span>
+                </div>
+            </div>
+        </header>
+
+        <main class="dashboard-content">
+            <div class="welcome-row">
+                <div>
+                    <h1>Painel de Dispensação Farmacêutica</h1>
+                    <p class="subtitle">Consulte receitas autorizadas pelos pacientes, atualize o status de retirada na farmácia, imprima o PDF e gerencie o catálogo de medicamentos.</p>
+                </div>
+            </div>
+
+            <p id="erroFarmacia" class="error-banner hidden"></p>
+
+            <!-- ABA 1: RECEITAS AUTORIZADAS -->
+            <div id="abaFarmReceitas">
+                <section class="card" style="margin-bottom: 24px;">
+                    <h2 class="section-heading">Filtrar Receitas Autorizadas</h2>
+                    <form onsubmit="carregarReceitasFarmacia(event)" class="form-grid-3" novalidate>
+                        <div class="form-group" style="margin-bottom: 0;">
+                            <input type="email" id="farmBuscaEmail" placeholder="E-mail do paciente (opcional)">
+                        </div>
+                        <div class="form-group" style="margin-bottom: 0;">
+                            <select id="farmFiltroStatus" class="select-input">
+                                <option value="">Todos os status</option>
+                                <option value="ativa">Ativas</option>
+                                <option value="dispensada">Dispensadas</option>
+                                <option value="cancelada">Canceladas</option>
+                                <option value="expirada">Expiradas</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="btn-primary">Buscar Receitas</button>
+                    </form>
+                </section>
+
+                <section style="margin-bottom: 28px;">
+                    <div id="listaReceitasFarmacia" class="item-list" style="gap: 16px;"></div>
+                </section>
+            </div>
+
+            <!-- ABA 2: CATÁLOGO DE MEDICAMENTOS -->
+            <div id="abaFarmCatalogo" class="hidden">
+                <section id="secaoCatalogo" class="card">
+                    <h2 class="section-heading">Catálogo de Medicamentos</h2>
+                    <p class="card-desc" style="margin-bottom: 16px;">Consulte e cadastre medicamentos padronizados disponíveis para prescrição e dispensação.</p>
+
+                    <div class="form-grid-2" style="align-items: start;">
+                        <div>
+                            <form onsubmit="buscarCatalogoMedicamentos(event)" style="display: flex; gap: 8px; margin-bottom: 14px;">
+                                <input type="text" id="farmBuscaMedQuery" placeholder="Pesquisar medicamento..." style="flex: 1; padding: 10px 12px; border-radius: var(--radius-sm); border: 1px solid var(--border-strong); background: var(--surface-2);">
+                                <button type="submit" class="btn-outline-sm">Buscar</button>
+                            </form>
+                            <div id="listaCatalogoMedicamentos" class="item-list" style="margin-bottom: 0;"></div>
+                        </div>
+
+                        <form onsubmit="cadastrarMedicamentoCatalogo(event)" novalidate>
+                            <div class="form-group">
+                                <label for="medCatNome">Nome do Medicamento</label>
+                                <input type="text" id="medCatNome" placeholder="Ex: Amoxicilina" required>
+                            </div>
+                            <div class="form-grid-2">
+                                <div class="form-group">
+                                    <label for="medCatConcentracao">Concentração</label>
+                                    <input type="text" id="medCatConcentracao" placeholder="Ex: 500mg" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="medCatForma">Forma Farmacêutica</label>
+                                    <input type="text" id="medCatForma" placeholder="Ex: Cápsula" required>
+                                </div>
+                            </div>
+                            <button type="submit" class="btn-primary full-width">Cadastrar no Catálogo</button>
+                        </form>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

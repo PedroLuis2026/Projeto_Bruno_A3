@@ -1,10 +1,11 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="pt-BR" data-theme="dark">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Prontuário Digital - Início</title>
+    <title>Veris Saúde - Área do Paciente</title>
     <link rel="stylesheet" href="style.css">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%278%27 fill=%27%2310b981%27/%3E%3Cpolygon points=%2716,6 25,11 25,21 16,26 7,21 7,11%27 fill=%27none%27 stroke=%27%23042117%27 stroke-width=%272.5%27/%3E%3C/svg%3E">
 </head>
 <body class="dashboard-body">
 
@@ -16,7 +17,7 @@
                         <polygon points="12 2 21 7 21 17 12 22 3 17 3 7 12 2"></polygon>
                     </svg>
                 </div>
-                <span class="brand-name">Prontuário<br>Digital</span>
+                <span class="brand-name">Veris<br>Saúde</span>
             </div>
 
             <p class="sidebar-section-title">ESPAÇO DO PACIENTE</p>
@@ -38,8 +39,8 @@
 
             <div class="account-links">
                 <a href="suporte.html" class="nav-item"><span>Falar com o suporte</span></a>
-                <a href="termos.html" class="nav-item"><span>Termos de uso</span></a>
-                <a href="index.html" class="nav-item"><span>Sair da conta</span></a>
+                <a href="termos.html" class="nav-item"><span>Termos de uso (LGPD)</span></a>
+                <a href="index.html" class="nav-item" onclick="realizarLogout(event)"><span>Sair da conta</span></a>
             </div>
         </div>
     </aside>
@@ -58,8 +59,8 @@
                 </button>
                 <span class="vertical-sep"></span>
                 <div class="user-menu">
-                    <div class="avatar-circle">P</div>
-                    <span id="nomeUsuarioHeader">Ex: Conta de Paciente</span>
+                    <div class="avatar-circle" id="headerAvatar">-</div>
+                    <span id="headerUserName">Carregando...</span>
                 </div>
             </div>
         </header>
@@ -67,98 +68,72 @@
         <main class="dashboard-content">
             <div class="welcome-row">
                 <div>
-                    <h1>Boas-vindas ao seu painel digital</h1>
-                    <p class="subtitle">Acompanhe suas prescrições, status de retirada na farmácia e documentos digitalizados.</p>
+                    <h1 id="dashSaudacao">Bem-vindo à Veris Saúde</h1>
+                    <p class="subtitle">Acompanhe o resumo das suas receitas na farmácia, exames, documentos e autorizações de acesso (LGPD).</p>
                 </div>
-                <span class="badge-pill">&#10003; Conta ativa</span>
+                <span id="dashStatusConta" class="badge-pill">Conta ativa</span>
             </div>
 
-            <div class="top-grid">
-                <section class="card prontuario-main-card">
-                    <div class="card-header-between">
-                        <h2>Resumo da Conta e Farmácia</h2>
-                        <span class="status-muted" id="statusProntuario">Sincronizado</span>
-                    </div>
+            <p id="erroDashboard" class="error-banner hidden"></p>
 
-                    <p class="card-desc">Informações gerais de identificação e andamento das suas receitas digitais.</p>
-
-                    <div class="info-table">
-                        <div class="info-row">
-                            <strong>Status da conta</strong>
-                            <span id="campoStatusConta">Ex: Ativa</span>
-                        </div>
-                        <div class="info-row">
-                            <strong>Status atual na farmácia</strong>
-                            <span id="campoStatusFarmacia">Ex: Disponível para retirada</span>
-                        </div>
-                    </div>
-
-                    <p class="info-note">&#9432; Nenhum dado clínico sensível fica exposto na tela inicial.</p>
-
-                    <a href="prontuario.html" class="btn-primary">&rarr; Gerenciar meu cadastro e permissões</a>
-                </section>
-
-                <section class="card onboarding-card">
-                    <span class="overline">FLUXO DO SISTEMA</span>
-                    <h3>Receitas digitais e leitura OCR.</h3>
-
-                    <div class="onboarding-item">
-                        <div>
-                            <strong>1. Envio e Digitalização</strong>
-                            <p>Envie arquivos de receitas ou exames para extração automática via OCR.</p>
-                        </div>
-                    </div>
-
-                    <div class="onboarding-item">
-                        <div>
-                            <strong>2. Status na Farmácia</strong>
-                            <p>Consulte em tempo real se seus itens prescritos já estão separados para retirada.</p>
-                        </div>
-                    </div>
-                </section>
-            </div>
-
-            <h2 class="section-heading">Acesse suas áreas</h2>
-
-            <div class="three-cols-grid">
-                <div class="card info-card">
-                    <h3>Medicamentos e Farmácia</h3>
-                    <strong class="empty-title" id="tituloMedicamentos">Ex: 1 prescrição registrada</strong>
-                    <p class="card-desc" id="descMedicamentos">Ex: Item prescrito - Status: Disponível para retirada</p>
-                    <div class="card-footer-links">
-                        <a href="medicamentos.html" class="card-link">Acompanhar status na farmácia &rarr;</a>
-                    </div>
-                </div>
-
-                <div class="card info-card">
-                    <h3>Exames e OCR</h3>
-                    <strong class="empty-title" id="tituloExames">Ex: 1 arquivo processado</strong>
-                    <p class="card-desc" id="descExames">Ex: exemplo_exame.pdf (OCR Concluído)</p>
-                    <div class="card-footer-links">
-                        <a href="exames.html" class="card-link">Visualizar arquivos e OCR &rarr;</a>
-                    </div>
-                </div>
-
-                <div class="card info-card">
-                    <h3>Documentos</h3>
-                    <strong class="empty-title" id="tituloDocumentos">Ex: 1 documento arquivado</strong>
-                    <p class="card-desc" id="descDocumentos">Ex: Comprovante de Atendimento Geral</p>
-                    <div class="card-footer-links">
-                        <a href="documentos.html" class="card-link">Abrir documentos &rarr;</a>
-                    </div>
-                </div>
-            </div>
-
-            <section class="card auth-banner">
-                <div class="auth-banner-left">
-                    <div class="shield-box">&#10003;</div>
+            <section class="card" style="margin-bottom: 24px;">
+                <div class="card-header-between">
                     <div>
-                        <h3>Controle de consentimento e acesso</h3>
-                        <strong id="statusAutorizacao">Ex: Profissional Exemplo (CRM 00000-UF)</strong>
-                        <p>Autorize ou revogue quais profissionais podem consultar suas receitas e documentos.</p>
+                        <span class="badge-pill">Status Atual na Farmácia</span>
+                        <h2 id="campoStatusFarmacia" style="margin-top: 10px;">Carregando...</h2>
+                        <p class="card-desc">Acompanhe a liberação dos seus medicamentos prescritos sem expor dados clínicos nesta tela.</p>
                     </div>
+                    <a href="medicamentos.html" class="btn-outline-sm">Ver detalhes na farmácia</a>
                 </div>
-                <a href="prontuario.html" class="btn-outline-sm">Gerenciar autorizações</a>
+            </section>
+
+            <section class="form-grid-2" style="margin-bottom: 24px;">
+                <div class="card">
+                    <div class="card-header-between">
+                        <span class="badge-pill">Receitas e Medicamentos</span>
+                        <a href="medicamentos.html" class="card-link">Abrir &rarr;</a>
+                    </div>
+                    <h2 id="tituloMedicamentos" style="margin-top: 12px;">-</h2>
+                    <p id="descMedicamentos" class="card-desc">Carregando resumo de prescrições...</p>
+                </div>
+
+                <div class="card">
+                    <div class="card-header-between">
+                        <span class="badge-pill">Exames e OCR</span>
+                        <a href="exames.html" class="card-link">Abrir &rarr;</a>
+                    </div>
+                    <h2 id="tituloExames" style="margin-top: 12px;">-</h2>
+                    <p id="descExames" class="card-desc">Carregando resumo de exames...</p>
+                </div>
+
+                <div class="card">
+                    <div class="card-header-between">
+                        <span class="badge-pill">Documentos Arquivados</span>
+                        <a href="documentos.html" class="card-link">Abrir &rarr;</a>
+                    </div>
+                    <h2 id="tituloDocumentos" style="margin-top: 12px;">-</h2>
+                    <p id="descDocumentos" class="card-desc">Carregando resumo de documentos...</p>
+                </div>
+
+                <div class="card">
+                    <div class="card-header-between">
+                        <span class="badge-pill">Consentimento LGPD</span>
+                        <a href="prontuario.html" class="card-link">Gerenciar &rarr;</a>
+                    </div>
+                    <h2 id="tituloAutorizacoes" style="margin-top: 12px;">-</h2>
+                    <p id="statusAutorizacao" class="card-desc">Carregando autorizações ativas...</p>
+                </div>
+            </section>
+
+            <section class="card">
+                <div class="card-header-between" style="margin-bottom: 14px;">
+                    <div>
+                        <h2 class="section-heading" style="margin-bottom: 4px;">Profissionais e Farmácias Autorizados</h2>
+                        <p class="card-desc">Somente quem está listado abaixo possui consentimento ativo para acessar seus dados conforme o escopo escolhido.</p>
+                    </div>
+                    <a href="prontuario.html" class="btn-primary">Gerenciar Autorizações</a>
+                </div>
+                <div id="listaAutorizacoesDashboard" class="item-list" style="margin-bottom: 0;"></div>
             </section>
         </main>
     </div>
