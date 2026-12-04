@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Veris Saúde - Fale com o Suporte</title>
+    <link rel="stylesheet" href="../assets/css/style.css">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%278%27 fill=%27%2310b981%27/%3E%3Cpolygon points=%2716,6 25,11 25,21 16,26 7,21 7,11%27 fill=%27none%27 stroke=%27%23042117%27 stroke-width=%272.5%27/%3E%3C/svg%3E">
+</head>
+<body class="auth-body">
+
+    <header class="register-topbar">
+        <div class="brand-header">
+            <div class="logo-box">
+                <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none">
+                    <polygon points="12 2 21 7 21 17 12 22 3 17 3 7 12 2"></polygon>
+                </svg>
+            </div>
+            <span class="brand-name">Veris Saúde</span>
+        </div>
+        <div class="topbar-actions">
+            <a href="javascript:history.back()" class="btn-outline-sm">Voltar</a>
+            <a href="ajuda.html" class="btn-outline-sm">Central de Ajuda</a>
+            <a href="termos.html" class="btn-outline-sm">Termos (LGPD)</a>
+            <a href="index.html" class="btn-outline-sm">Tela de Login</a>
+            <button type="button" class="btn-theme-toggle" onclick="alternarTema()">
+                <span id="themeText">Tema escuro</span>
+            </button>
+        </div>
+    </header>
+
+    <main class="register-container">
+        <section class="register-info">
+            <span class="badge-pill">Atendimento e Suporte · DPO</span>
+            <h1 class="hero-title">Como podemos ajudar você hoje?</h1>
+            <p class="hero-subtitle">Envie uma solicitação para a equipe técnica, tire dúvidas sobre receitas e farmácia ou exerça seus direitos de titular previstos na LGPD.</p>
+
+            <ul class="feature-list">
+                <li>
+                    <span class="check-circle">&#10003;</span>
+                    <span>Auxílio com acesso, contas e recuperação de senha.</span>
+                </li>
+                <li>
+                    <span class="check-circle">&#10003;</span>
+                    <span>Acompanhamento de pedidos e dispensação na farmácia.</span>
+                </li>
+                <li>
+                    <span class="check-circle">&#10003;</span>
+                    <span>Solicitações de privacidade e proteção de dados junto ao Encarregado (LGPD).</span>
+                </li>
+            </ul>
+
+            <p class="support-text">Deseja recuperar o acesso sozinho? <a href="recuperar-senha.html" class="link-strong">Redefinir minha senha</a></p>
+        </section>
+
+        <section class="auth-card register-card">
+            <h2 class="auth-title">Fale com o suporte</h2>
+            <p class="auth-subtitle">Preencha os campos abaixo para registrar seu chamado na plataforma.</p>
+
+            <p id="erroSuporte" class="error-banner hidden"></p>
+            <p id="sucessoSuporte" class="route-banner hidden"></p>
+
+            <form id="suporteForm" onsubmit="enviarChamadoSuporte(event)" novalidate>
+                <div class="form-group">
+                    <label for="supEmail">E-mail para contato</label>
+                    <input type="email" id="supEmail" placeholder="Ex: usuario@clinica.com" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="supCategoria">Categoria do atendimento</label>
+                    <select id="supCategoria" class="select-input">
+                        <option value="acesso">Problemas de Acesso / Conta</option>
+                        <option value="status_farmacia">Andamento de Pedido na Farmácia</option>
+                        <option value="lgpd_titular">Privacidade e Direitos LGPD (Titular)</option>
+                        <option value="tecnico">Suporte Técnico / OCR</option>
+                        <option value="outro">Outros Assuntos</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="supAssunto">Assunto</label>
+                    <input type="text" id="supAssunto" placeholder="Ex: Dúvida sobre retirada na farmácia" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="supMensagem">Mensagem detalhada</label>
+                    <textarea id="supMensagem" rows="4" class="textarea-input" placeholder="Descreva sua dúvida ou solicitação..." required></textarea>
+                </div>
+
+                <button type="submit" id="btnEnviarSuporte" class="btn-primary full-width">Enviar chamado</button>
+            </form>
+
+            <div class="divider" style="margin-bottom: 16px;">
+                <span>Meus chamados registrados</span>
+            </div>
+
+            <p id="avisoChamadosSuporte" class="card-desc" style="margin-bottom: 10px;"></p>
+            <div id="listaChamadosSuporte" class="item-list" style="margin-bottom: 0;"></div>
+        </section>
+    </main>
+
+    <script src="../models/validators.js"></script>
+    <script src="../models/apiClient.js"></script>
+    <script src="../models/services.js"></script>
+    <script src="../viewmodels/uiHelpers.js"></script>
+    <script src="../viewmodels/suporteViewModel.js"></script>
+    <script src="../viewmodels/appBootstrap.js"></script>
+</body>
+</html>

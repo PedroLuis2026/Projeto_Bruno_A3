@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Veris Saúde - Cadastro de Contas (RH)</title>
+    <link rel="stylesheet" href="../assets/css/style.css">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%278%27 fill=%27%2310b981%27/%3E%3Cpolygon points=%2716,6 25,11 25,21 16,26 7,21 7,11%27 fill=%27none%27 stroke=%27%23042117%27 stroke-width=%272.5%27/%3E%3C/svg%3E">
+</head>
+<body class="auth-body">
+
+    <header class="register-topbar">
+        <div class="brand-header">
+            <div class="logo-box">
+                <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none">
+                    <polygon points="12 2 21 7 21 17 12 22 3 17 3 7 12 2"></polygon>
+                </svg>
+            </div>
+            <span class="brand-name">Veris Saúde</span>
+        </div>
+        <div class="topbar-actions">
+            <a href="rh.html" class="btn-outline-sm">Painel do RH</a>
+            <a href="index.html" class="btn-outline-sm">Tela de Login</a>
+            <a href="ajuda.html" class="btn-outline-sm">Central de Ajuda</a>
+            <button type="button" class="btn-theme-toggle" onclick="alternarTema()">
+                <span id="themeText">Tema escuro</span>
+            </button>
+        </div>
+    </header>
+
+    <main class="register-container">
+        <section class="register-info">
+            <span class="badge-pill" id="badgeTemaCadastro">Cadastro · Autenticado RH</span>
+            <h1 class="hero-title">Cadastre novas contas na Veris Saúde</h1>
+            <p class="hero-subtitle">Selecione o perfil correspondente (Paciente, Médico, Farmácia ou RH) e preencha os dados obrigatórios exigidos pela plataforma.</p>
+
+            <ul class="feature-list">
+                <li>
+                    <span class="check-circle">&#10003;</span>
+                    <span><strong>Paciente (usuario):</strong> acessa prontuário, autorizações LGPD, receitas, exames e documentos.</span>
+                </li>
+                <li>
+                    <span class="check-circle">&#10003;</span>
+                    <span><strong>Médico (medico):</strong> requer CRM e UF; gerencia ficha clínica e emite prescrições.</span>
+                </li>
+                <li>
+                    <span class="check-circle">&#10003;</span>
+                    <span><strong>Farmácia (farmacia):</strong> requer CRF, UF e estabelecimento; acessa apenas receitas autorizadas.</span>
+                </li>
+                <li>
+                    <span class="check-circle">&#10003;</span>
+                    <span><strong>RH (rh):</strong> gerencia contas, auditoria administrativa e chamados de suporte.</span>
+                </li>
+            </ul>
+
+            <p class="support-text">O endpoint <code>POST /auth/register</code> exige uma sessão ativa de <strong>RH</strong>. <a href="index.html" class="link-strong">Fazer login como RH</a></p>
+        </section>
+
+        <section class="auth-card register-card">
+            <h2 class="auth-title">Criar Conta de Usuário</h2>
+            <p class="auth-subtitle">Escolha o perfil e preencha os dados abaixo.</p>
+
+            <p id="erroCadastro" class="error-banner hidden"></p>
+            <p id="sucessoCadastro" class="route-banner hidden"></p>
+
+            <form id="cadastroForm" onsubmit="realizarCadastro(event)" novalidate>
+                <div class="form-group">
+                    <label>Tipo de conta</label>
+                    <input type="hidden" id="tipoUsuarioCadastro" value="usuario">
+                    <div class="profile-selector" style="grid-template-columns: repeat(2, minmax(0, 1fr));" role="group" aria-label="Escolha o perfil da conta">
+                        <button type="button" id="btnPerfilUsuario" class="profile-option active" onclick="selecionarPerfilCadastro('usuario')" aria-pressed="true">
+                            <strong>Paciente</strong>
+                            <span>Acesso ao prontuário</span>
+                        </button>
+                        <button type="button" id="btnPerfilMedico" class="profile-option" onclick="selecionarPerfilCadastro('medico')" aria-pressed="false">
+                            <strong>Médico</strong>
+                            <span>CRM, ficha e receitas</span>
+                        </button>
+                        <button type="button" id="btnPerfilFarmacia" class="profile-option" onclick="selecionarPerfilCadastro('farmacia')" aria-pressed="false">
+                            <strong>Farmácia</strong>
+                            <span>CRF e dispensação</span>
+                        </button>
+                        <button type="button" id="btnPerfilRH" class="profile-option" onclick="selecionarPerfilCadastro('rh')" aria-pressed="false">
+                            <strong>RH</strong>
+                            <span>Contas e auditoria</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="form-grid-2">
+                    <div class="form-group">
+                        <label for="nomeCadastro">Nome completo</label>
+                        <input type="text" id="nomeCadastro" placeholder="Ex: Alexandre Lucas" required>
+                        <small class="helper-text">Mínimo 6 letras, sem números ou símbolos.</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="emailCadastro">E-mail de acesso</label>
+                        <input type="email" id="emailCadastro" placeholder="Ex: usuario@clinica.com" required>
+                    </div>
+                </div>
+
+                <div id="camposExtrasMedico" class="hidden">
+                    <div class="form-grid-3">
+                        <div class="form-group">
+                            <label for="crmCadastro">CRM (4 a 10 dígitos)</label>
+                            <input type="text" id="crmCadastro" placeholder="Ex: 123456" maxlength="10">
+                        </div>
+                        <div class="form-group">
+                            <label for="ufCrmCadastro">UF do CRM</label>
+                            <input type="text" id="ufCrmCadastro" placeholder="Ex: PE" maxlength="2">
+                        </div>
+                        <div class="form-group">
+                            <label for="espCadastro">Especialidade</label>
+                            <input type="text" id="espCadastro" placeholder="Ex: Clínica Geral">
+                        </div>
+                    </div>
+                </div>
+
+                <div id="camposExtrasFarmacia" class="hidden">
+                    <div class="form-grid-2">
+                        <div class="form-group">
+                            <label for="crfCadastro">CRF (4 a 10 dígitos)</label>
+                            <input type="text" id="crfCadastro" placeholder="Ex: 54321" maxlength="10">
+                        </div>
+                        <div class="form-group">
+                            <label for="ufCrfCadastro">UF do CRF</label>
+                            <input type="text" id="ufCrfCadastro" placeholder="Ex: PE" maxlength="2">
+                        </div>
+                    </div>
+                    <div class="form-grid-2">
+                        <div class="form-group">
+                            <label for="cnpjCadastro">CNPJ (opcional, 14 dígitos)</label>
+                            <input type="text" id="cnpjCadastro" placeholder="Ex: 12345678000199" maxlength="14">
+                        </div>
+                        <div class="form-group">
+                            <label for="nomeEstabelecimentoCadastro">Nome do Estabelecimento</label>
+                            <input type="text" id="nomeEstabelecimentoCadastro" placeholder="Ex: Farmácia Central">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-grid-2">
+                    <div class="form-group">
+                        <label for="senhaCadastro">Senha</label>
+                        <div class="input-with-action">
+                            <input type="password" id="senhaCadastro" placeholder="Ex: SenhaForte123" required>
+                            <button type="button" class="toggle-pass" onclick="mostrarSenha('senhaCadastro', this)">
+                                <span>Mostrar</span>
+                            </button>
+                        </div>
+                        <small class="helper-text">Mínimo 8 caracteres, 1 maiúscula, 1 minúscula e 1 número.</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="confirmarSenha">Confirmar senha</label>
+                        <div class="input-with-action">
+                            <input type="password" id="confirmarSenha" placeholder="Repita a senha" required>
+                            <button type="button" class="toggle-pass" onclick="mostrarSenha('confirmarSenha', this)">
+                                <span>Mostrar</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="aceiteTermos" required>
+                        <span>Declaro ciência e aceite dos <a href="termos.html" class="link-strong">Termos de Uso e LGPD</a> (versão 1.0).</span>
+                    </label>
+                </div>
+
+                <button type="submit" id="btnCriarConta" class="btn-primary full-width">Cadastrar Conta</button>
+            </form>
+        </section>
+    </main>
+
+    <script src="../models/validators.js"></script>
+    <script src="../models/apiClient.js"></script>
+    <script src="../models/services.js"></script>
+    <script src="../viewmodels/uiHelpers.js"></script>
+    <script src="../viewmodels/authViewModel.js"></script>
+    <script src="../viewmodels/appBootstrap.js"></script>
+</body>
+</html>

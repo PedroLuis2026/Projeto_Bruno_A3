@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Veris Saúde - Exames e OCR</title>
+    <link rel="stylesheet" href="../assets/css/style.css">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%278%27 fill=%27%2310b981%27/%3E%3Cpolygon points=%2716,6 25,11 25,21 16,26 7,21 7,11%27 fill=%27none%27 stroke=%27%23042117%27 stroke-width=%272.5%27/%3E%3C/svg%3E">
+</head>
+<body class="dashboard-body">
+
+    <aside class="sidebar">
+        <div>
+            <div class="brand-header sidebar-brand">
+                <div class="logo-box">
+                    <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none">
+                        <polygon points="12 2 21 7 21 17 12 22 3 17 3 7 12 2"></polygon>
+                    </svg>
+                </div>
+                <span class="brand-name">Veris<br>Saúde</span>
+            </div>
+
+            <p class="sidebar-section-title">ESPAÇO DO PACIENTE</p>
+            <nav class="sidebar-nav">
+                <a href="dashboard.html" class="nav-item"><span>Início</span></a>
+                <a href="prontuario.html" class="nav-item"><span>Meu prontuário</span></a>
+                <a href="medicamentos.html" class="nav-item"><span>Medicamentos e Farmácia</span></a>
+                <a href="exames.html" class="nav-item active"><span>Exames e OCR</span></a>
+                <a href="documentos.html" class="nav-item"><span>Documentos</span></a>
+            </nav>
+        </div>
+
+        <div class="sidebar-bottom">
+            <div class="help-card">
+                <strong>Podemos ajudar?</strong>
+                <p>Veja orientações de uso ou fale com a equipe de suporte.</p>
+                <a href="ajuda.html" class="card-link">Acessar ajuda &rarr;</a>
+            </div>
+
+            <div class="account-links">
+                <a href="suporte.html" class="nav-item"><span>Falar com o suporte</span></a>
+                <a href="termos.html" class="nav-item"><span>Termos de uso (LGPD)</span></a>
+                <a href="index.html" class="nav-item" onclick="realizarLogout(event)"><span>Sair da conta</span></a>
+            </div>
+        </div>
+    </aside>
+
+    <div class="main-wrapper">
+        <header class="topbar">
+            <div class="breadcrumb">
+                <a href="dashboard.html">Área do paciente</a>
+                <span class="sep">&rsaquo;</span>
+                <strong>Exames e OCR</strong>
+            </div>
+
+            <div class="topbar-right">
+                <button type="button" class="btn-theme-header" onclick="alternarTema()">
+                    <span id="themeText">Tema escuro</span>
+                </button>
+                <span class="vertical-sep"></span>
+                <div class="user-menu">
+                    <div class="avatar-circle" id="headerAvatar">-</div>
+                    <span id="headerUserName">Carregando...</span>
+                </div>
+            </div>
+        </header>
+
+        <main class="dashboard-content">
+            <div class="welcome-row">
+                <div>
+                    <h1>Exames e Leitura Automática (OCR)</h1>
+                    <p class="subtitle">Envie resultados laboratoriais ou exames digitalizados, acione o processamento OCR e gere relatórios em PDF.</p>
+                </div>
+            </div>
+
+            <p id="erroExames" class="error-banner hidden"></p>
+
+            <section id="painelResultadoOcr" class="card hidden" style="margin-bottom: 24px;">
+                <div class="card-header-between" style="margin-bottom: 12px;">
+                    <h2 class="section-heading" style="margin-bottom: 0;">Resultado da Leitura OCR</h2>
+                    <button type="button" class="btn-outline-sm" onclick="document.getElementById('painelResultadoOcr').classList.add('hidden')">Fechar</button>
+                </div>
+                <div id="conteudoResultadoOcr" class="item-list" style="margin-bottom: 0;"></div>
+            </section>
+
+            <div class="form-grid-2" style="align-items: start;">
+                <section class="card">
+                    <div class="card-header-between" style="margin-bottom: 14px;">
+                        <h2 class="section-heading" style="margin-bottom: 0;">Meus Exames Registrados</h2>
+                        <button type="button" class="btn-outline-sm" onclick="carregarExamesPaciente()">Atualizar</button>
+                    </div>
+                    <div id="listaExamesPage" class="item-list" style="margin-bottom: 0;"></div>
+                </section>
+
+                <section class="card">
+                    <h2 class="section-heading">Registrar / Enviar Novo Exame</h2>
+                    <form onsubmit="adicionarExame(event)" novalidate>
+                        <div class="form-group">
+                            <label for="exaTitulo">Título do Exame</label>
+                            <input type="text" id="exaTitulo" placeholder="Ex: Hemograma Completo" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="exaData">Data de Realização</label>
+                            <input type="date" id="exaData" class="select-input" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="exaArquivo">Arquivo do Exame (PDF, PNG ou JPG — opcional, máx. 10MB)</label>
+                            <input type="file" id="exaArquivo" accept=".pdf,.png,.jpg,.jpeg">
+                        </div>
+                        <button type="submit" id="btnEnviarExame" class="btn-primary full-width">Enviar Exame</button>
+                    </form>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <script src="../models/validators.js"></script>
+    <script src="../models/apiClient.js"></script>
+    <script src="../models/services.js"></script>
+    <script src="../viewmodels/uiHelpers.js"></script>
+    <script src="../viewmodels/pacienteViewModel.js"></script>
+    <script src="../viewmodels/appBootstrap.js"></script>
+</body>
+</html>

@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Veris Saúde - Meu Prontuário</title>
+    <link rel="stylesheet" href="../assets/css/style.css">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%278%27 fill=%27%2310b981%27/%3E%3Cpolygon points=%2716,6 25,11 25,21 16,26 7,21 7,11%27 fill=%27none%27 stroke=%27%23042117%27 stroke-width=%272.5%27/%3E%3C/svg%3E">
+</head>
+<body class="dashboard-body">
+
+    <aside class="sidebar">
+        <div>
+            <div class="brand-header sidebar-brand">
+                <div class="logo-box">
+                    <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none">
+                        <polygon points="12 2 21 7 21 17 12 22 3 17 3 7 12 2"></polygon>
+                    </svg>
+                </div>
+                <span class="brand-name">Veris<br>Saúde</span>
+            </div>
+
+            <p class="sidebar-section-title">ESPAÇO DO PACIENTE</p>
+            <nav class="sidebar-nav">
+                <a href="dashboard.html" class="nav-item"><span>Início</span></a>
+                <a href="prontuario.html" class="nav-item active"><span>Meu prontuário</span></a>
+                <a href="medicamentos.html" class="nav-item"><span>Medicamentos e Farmácia</span></a>
+                <a href="exames.html" class="nav-item"><span>Exames e OCR</span></a>
+                <a href="documentos.html" class="nav-item"><span>Documentos</span></a>
+            </nav>
+        </div>
+
+        <div class="sidebar-bottom">
+            <div class="help-card">
+                <strong>Podemos ajudar?</strong>
+                <p>Veja orientações de uso ou fale com a equipe de suporte.</p>
+                <a href="ajuda.html" class="card-link">Acessar ajuda &rarr;</a>
+            </div>
+
+            <div class="account-links">
+                <a href="suporte.html" class="nav-item"><span>Falar com o suporte</span></a>
+                <a href="termos.html" class="nav-item"><span>Termos de uso (LGPD)</span></a>
+                <a href="index.html" class="nav-item" onclick="realizarLogout(event)"><span>Sair da conta</span></a>
+            </div>
+        </div>
+    </aside>
+
+    <div class="main-wrapper">
+        <header class="topbar">
+            <div class="breadcrumb">
+                <a href="dashboard.html">Área do paciente</a>
+                <span class="sep">&rsaquo;</span>
+                <strong>Meu prontuário</strong>
+            </div>
+
+            <div class="topbar-right">
+                <button type="button" class="btn-theme-header" onclick="alternarTema()">
+                    <span id="themeText">Tema escuro</span>
+                </button>
+                <span class="vertical-sep"></span>
+                <div class="user-menu">
+                    <div class="avatar-circle" id="headerAvatar">-</div>
+                    <span id="headerUserName">Carregando...</span>
+                </div>
+            </div>
+        </header>
+
+        <main class="dashboard-content">
+            <div class="welcome-row">
+                <div>
+                    <h1>Ficha Médica e Consentimento LGPD</h1>
+                    <p class="subtitle">Consulte seus dados clínicos validados por médicos, baixe seu prontuário em PDF e controle quem pode acessar suas informações.</p>
+                </div>
+                <button type="button" class="btn-primary" onclick="imprimirProntuario()">
+                    Baixar Prontuário (PDF)
+                </button>
+            </div>
+
+            <p id="erroProntuario" class="error-banner hidden"></p>
+
+            <div class="form-grid-2" style="align-items: start; margin-bottom: 24px;">
+                <section class="card">
+                    <h2 class="section-heading">Resumo Clínico do Paciente</h2>
+                    <div class="info-table" style="margin: 14px 0;">
+                        <div class="info-row">
+                            <strong>Paciente</strong>
+                            <span id="prontNome">Carregando...</span>
+                        </div>
+                        <div class="info-row">
+                            <strong>E-mail</strong>
+                            <span id="prontEmail">Carregando...</span>
+                        </div>
+                        <div class="info-row">
+                            <strong>Status da Conta</strong>
+                            <span id="prontStatus">-</span>
+                        </div>
+                        <div class="info-row">
+                            <strong>Cartão SUS (CNS)</strong>
+                            <div style="display: flex; align-items: center; gap: 8px;">
+                                <span id="prontCns">Não informado</span>
+                                <button type="button" id="btnToggleCns" class="btn-outline-sm hidden" style="padding: 3px 8px; font-size: 11px;" onclick="alternarVisibilidadeCns()">Mostrar</button>
+                            </div>
+                        </div>
+                        <div class="info-row">
+                            <strong>Tipo Sanguíneo</strong>
+                            <span id="prontTipoSanguineo">Não informado</span>
+                        </div>
+                    </div>
+
+                    <h3 class="section-heading" style="margin-top: 18px; font-size: 15px;">Diagnósticos (CID-10)</h3>
+                    <div id="listaDoencas" class="item-list" style="margin-bottom: 16px;"></div>
+
+                    <h3 class="section-heading" style="font-size: 15px;">Alergias Registradas</h3>
+                    <div id="listaAlergias" class="item-list" style="margin-bottom: 12px;"></div>
+
+                    <p class="card-desc">Diagnósticos, CIDs e alergias são dados sensíveis protegidos pela LGPD e só podem ser inseridos ou alterados por um profissional médico autorizado.</p>
+                </section>
+
+                <section class="card">
+                    <h2 class="section-heading">Autorizações de Acesso (LGPD)</h2>
+                    <p class="card-desc" style="margin-bottom: 14px;">Conceda ou revogue a qualquer momento a permissão de médicos e farmácias sobre os seus dados.</p>
+
+                    <div id="listaProfissionais" class="item-list"></div>
+
+                    <div class="divider" style="margin: 18px 0;">
+                        <span>Localizar médico ou farmácia cadastrado</span>
+                    </div>
+
+                    <form onsubmit="buscarProfissionaisParaAutorizar(event)" style="margin-bottom: 14px;">
+                        <div class="form-grid-3">
+                            <div class="form-group" style="margin-bottom: 0;">
+                                <select id="buscaProfTipo" class="select-input">
+                                    <option value="medico">Médico (CRM)</option>
+                                    <option value="farmacia">Farmácia (CRF)</option>
+                                </select>
+                            </div>
+                            <div class="form-group" style="margin-bottom: 0;">
+                                <input type="text" id="buscaProfQuery" placeholder="Nome ou nº registro">
+                            </div>
+                            <button type="submit" class="btn-outline-sm">Buscar</button>
+                        </div>
+                    </form>
+
+                    <div id="resultadoBuscaProfissionais" class="item-list"></div>
+
+                    <div class="divider" style="margin: 18px 0;">
+                        <span>Conceder nova autorização</span>
+                    </div>
+
+                    <p id="erroAutorizacao" class="error-banner hidden"></p>
+
+                    <form id="formAutorizarProfissional" onsubmit="autorizarProfissional(event)" novalidate>
+                        <div class="form-grid-2">
+                            <div class="form-group">
+                                <label for="autTipoProfissional">Tipo de Profissional</label>
+                                <select id="autTipoProfissional" class="select-input" onchange="atualizarCamposAutorizacao()">
+                                    <option value="medico">Médico</option>
+                                    <option value="farmacia">Farmácia</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="autEscopo">Escopo do Acesso</label>
+                                <select id="autEscopo" class="select-input">
+                                    <option value="completo">Completo (prontuário, receitas, exames e documentos)</option>
+                                    <option value="prontuario">Somente Prontuário</option>
+                                    <option value="receitas">Somente Receitas</option>
+                                    <option value="exames">Somente Exames</option>
+                                    <option value="documentos">Somente Documentos</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-grid-3">
+                            <div class="form-group">
+                                <label for="autRegistro" id="labelAutRegistro">CRM (apenas números)</label>
+                                <input type="text" id="autRegistro" placeholder="Ex: 123456" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="autUf">UF</label>
+                                <input type="text" id="autUf" placeholder="Ex: PE" maxlength="2" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="autExpiraEm">Validade (opcional)</label>
+                                <input type="date" id="autExpiraEm" class="select-input">
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn-primary full-width">Conceder Autorização</button>
+                    </form>
+                </section>
+            </div>
+
+            <section class="card">
+                <div class="card-header-between" style="margin-bottom: 14px;">
+                    <div>
+                        <h2 class="section-heading" style="margin-bottom: 4px;">Quem acessou meus dados (LGPD Art. 18)</h2>
+                        <p class="card-desc">Transparência total sobre acessos, alterações e emissões vinculados à sua conta.</p>
+                    </div>
+                    <button type="button" class="btn-outline-sm" onclick="carregarHistoricoPaciente()">Atualizar Histórico</button>
+                </div>
+                <div id="listaHistoricoAcessos" class="item-list" style="margin-bottom: 0;"></div>
+            </section>
+        </main>
+    </div>
+
+    <script src="../models/validators.js"></script>
+    <script src="../models/apiClient.js"></script>
+    <script src="../models/services.js"></script>
+    <script src="../viewmodels/uiHelpers.js"></script>
+    <script src="../viewmodels/pacienteViewModel.js"></script>
+    <script src="../viewmodels/appBootstrap.js"></script>
+</body>
+</html>
