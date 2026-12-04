@@ -1,10 +1,11 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="pt-BR" data-theme="dark">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Prontuário Digital - Área do Médico</title>
+    <title>Veris Saúde - Área do Médico</title>
     <link rel="stylesheet" href="style.css">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%278%27 fill=%27%2310b981%27/%3E%3Cpolygon points=%2716,6 25,11 25,21 16,26 7,21 7,11%27 fill=%27none%27 stroke=%27%23042117%27 stroke-width=%272.5%27/%3E%3C/svg%3E">
 </head>
 <body class="dashboard-body">
 
@@ -16,7 +17,7 @@
                         <polygon points="12 2 21 7 21 17 12 22 3 17 3 7 12 2"></polygon>
                     </svg>
                 </div>
-                <span class="brand-name">Prontuário<br>Digital</span>
+                <span class="brand-name">Veris<br>Saúde</span>
             </div>
 
             <p class="sidebar-section-title">ESPAÇO DO MÉDICO</p>
@@ -39,7 +40,7 @@
             <div class="breadcrumb">
                 <span>Área do médico</span>
                 <span class="sep">&rsaquo;</span>
-                <strong>Prescrições e Catálogo Farmacêutico</strong>
+                <strong>Prescrições e Farmácia</strong>
             </div>
 
             <div class="topbar-right">
@@ -49,7 +50,7 @@
                 <span class="vertical-sep"></span>
                 <div class="user-menu">
                     <div class="avatar-circle">M</div>
-                    <span>Ex: Conta de Médico (CRM 00000-UF)</span>
+                    <span>Profissional Médico</span>
                 </div>
             </div>
         </header>
@@ -58,31 +59,33 @@
             <div class="welcome-row">
                 <div>
                     <h1>Portal de Prescrição e Validação OCR</h1>
-                    <p class="subtitle">Cadastre itens detalhados na receita conforme a tabela receita_itens e atualize o status da farmácia.</p>
+                    <p class="subtitle">Cadastre itens na receita médica, emita atestados e acompanhe o status de retirada na farmácia.</p>
                 </div>
-                <span class="badge-pill">Módulo de Prescrições Ativo</span>
+                <button type="button" class="btn-primary" onclick="solicitarImpressao('atestado_medico', 1)">
+                    Emitir Atestado Médico
+                </button>
             </div>
 
             <p id="erroMedico" class="error-banner hidden"></p>
             <p id="notificacaoRota" class="route-banner hidden"></p>
 
             <section class="card" style="margin-bottom: 24px;">
-                <h2 class="section-heading">Localizar Conta do Paciente por E-mail</h2>
+                <h2 class="section-heading">Localizar Paciente por E-mail</h2>
                 <form onsubmit="buscarPacienteMedico(event)" class="form-grid-3" novalidate>
                     <div class="form-group" style="grid-column: span 2; margin-bottom: 0;">
                         <input type="email" id="emailBuscaMedico" placeholder="Ex: paciente@exemplo.com" value="paciente@exemplo.com" required>
                     </div>
-                    <button type="submit" class="btn-primary">Chamar Rota de Consulta</button>
+                    <button type="submit" class="btn-primary">Buscar Paciente</button>
                 </form>
             </section>
 
             <section class="card" style="margin-bottom: 24px;">
-                <h2 class="section-heading">Nova Prescrição (Tabela receita_itens)</h2>
+                <h2 class="section-heading">Nova Prescrição Médica</h2>
                 <form onsubmit="prescreverReceitaMedico(event)" novalidate>
                     <div class="form-grid-3">
                         <div class="form-group">
-                            <label for="medRecDescricao">Descrição do Medicamento</label>
-                            <input type="text" id="medRecDescricao" placeholder="Ex: Medicamento Exemplo A" required>
+                            <label for="medRecDescricao">Medicamento</label>
+                            <input type="text" id="medRecDescricao" placeholder="Ex: Amoxicilina" required>
                         </div>
                         <div class="form-group">
                             <label for="medRecDosagem">Dosagem / Concentração</label>
@@ -114,7 +117,7 @@
                         <input type="text" id="medRecOrientacoes" placeholder="Ex: Tomar após as refeições">
                     </div>
 
-                    <button type="submit" class="btn-primary">Chamar Rota de Prescrição</button>
+                    <button type="submit" class="btn-primary">Salvar Prescrição</button>
                 </form>
             </section>
 
@@ -127,8 +130,8 @@
                                 <th>Item / Dosagem</th>
                                 <th>Frequência / Duração</th>
                                 <th>Status Atual na Farmácia</th>
-                                <th>Alterar Status (Farmácia)</th>
-                                <th>Rota de Impressão</th>
+                                <th>Alterar Status</th>
+                                <th>Impressão</th>
                             </tr>
                         </thead>
                         <tbody id="tabelaMedicamentosMedico"></tbody>

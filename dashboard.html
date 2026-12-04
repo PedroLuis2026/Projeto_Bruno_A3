@@ -1,10 +1,11 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="pt-BR" data-theme="dark">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Prontuário Digital - Início</title>
+    <title>Veris Saúde - Área do Paciente</title>
     <link rel="stylesheet" href="style.css">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%278%27 fill=%27%2310b981%27/%3E%3Cpolygon points=%2716,6 25,11 25,21 16,26 7,21 7,11%27 fill=%27none%27 stroke=%27%23042117%27 stroke-width=%272.5%27/%3E%3C/svg%3E">
 </head>
 <body class="dashboard-body">
 
@@ -16,7 +17,7 @@
                         <polygon points="12 2 21 7 21 17 12 22 3 17 3 7 12 2"></polygon>
                     </svg>
                 </div>
-                <span class="brand-name">Prontuário<br>Digital</span>
+                <span class="brand-name">Veris<br>Saúde</span>
             </div>
 
             <p class="sidebar-section-title">ESPAÇO DO PACIENTE</p>
@@ -25,7 +26,7 @@
                 <a href="prontuario.html" class="nav-item"><span>Meu prontuário</span></a>
                 <a href="medicamentos.html" class="nav-item"><span>Medicamentos e Farmácia</span></a>
                 <a href="exames.html" class="nav-item"><span>Exames e OCR</span></a>
-                <a href="documentos.html" class="nav-item"><span>Documentos</span></a>
+                <a href="documentos.html" class="nav-item"><span>Documentos e Atestados</span></a>
             </nav>
         </div>
 
@@ -38,7 +39,7 @@
 
             <div class="account-links">
                 <a href="suporte.html" class="nav-item"><span>Falar com o suporte</span></a>
-                <a href="termos.html" class="nav-item"><span>Termos de uso</span></a>
+                <a href="termos.html" class="nav-item"><span>Termos de uso (LGPD)</span></a>
                 <a href="index.html" class="nav-item"><span>Sair da conta</span></a>
             </div>
         </div>
@@ -58,8 +59,8 @@
                 </button>
                 <span class="vertical-sep"></span>
                 <div class="user-menu">
-                    <div class="avatar-circle">P</div>
-                    <span id="nomeUsuarioHeader">Ex: Conta de Paciente</span>
+                    <div class="avatar-circle">M</div>
+                    <span>Maria Oliveira</span>
                 </div>
             </div>
         </header>
@@ -67,98 +68,73 @@
         <main class="dashboard-content">
             <div class="welcome-row">
                 <div>
-                    <h1>Boas-vindas ao seu painel digital</h1>
-                    <p class="subtitle">Acompanhe suas prescrições, status de retirada na farmácia e documentos digitalizados.</p>
+                    <h1>Olá! Bem-vindo à Veris Saúde</h1>
+                    <p class="subtitle">Acompanhe suas prescrições na farmácia, exames digitalizados, atestados médicos e autorizações de acesso.</p>
                 </div>
-                <span class="badge-pill">&#10003; Conta ativa</span>
+                <a href="documentos.html" class="btn-primary">Ver Atestados e Documentos</a>
             </div>
 
-            <div class="top-grid">
-                <section class="card prontuario-main-card">
-                    <div class="card-header-between">
-                        <h2>Resumo da Conta e Farmácia</h2>
-                        <span class="status-muted" id="statusProntuario">Sincronizado</span>
-                    </div>
+            <p id="notificacaoRota" class="route-banner hidden"></p>
 
-                    <p class="card-desc">Informações gerais de identificação e andamento das suas receitas digitais.</p>
-
-                    <div class="info-table">
-                        <div class="info-row">
-                            <strong>Status da conta</strong>
-                            <span id="campoStatusConta">Ex: Ativa</span>
-                        </div>
-                        <div class="info-row">
-                            <strong>Status atual na farmácia</strong>
-                            <span id="campoStatusFarmacia">Ex: Disponível para retirada</span>
-                        </div>
-                    </div>
-
-                    <p class="info-note">&#9432; Nenhum dado clínico sensível fica exposto na tela inicial.</p>
-
-                    <a href="prontuario.html" class="btn-primary">&rarr; Gerenciar meu cadastro e permissões</a>
-                </section>
-
-                <section class="card onboarding-card">
-                    <span class="overline">FLUXO DO SISTEMA</span>
-                    <h3>Receitas digitais e leitura OCR.</h3>
-
-                    <div class="onboarding-item">
-                        <div>
-                            <strong>1. Envio e Digitalização</strong>
-                            <p>Envie arquivos de receitas ou exames para extração automática via OCR.</p>
-                        </div>
-                    </div>
-
-                    <div class="onboarding-item">
-                        <div>
-                            <strong>2. Status na Farmácia</strong>
-                            <p>Consulte em tempo real se seus itens prescritos já estão separados para retirada.</p>
-                        </div>
-                    </div>
-                </section>
-            </div>
-
-            <h2 class="section-heading">Acesse suas áreas</h2>
-
-            <div class="three-cols-grid">
-                <div class="card info-card">
-                    <h3>Medicamentos e Farmácia</h3>
-                    <strong class="empty-title" id="tituloMedicamentos">Ex: 1 prescrição registrada</strong>
-                    <p class="card-desc" id="descMedicamentos">Ex: Item prescrito - Status: Disponível para retirada</p>
-                    <div class="card-footer-links">
-                        <a href="medicamentos.html" class="card-link">Acompanhar status na farmácia &rarr;</a>
-                    </div>
-                </div>
-
-                <div class="card info-card">
-                    <h3>Exames e OCR</h3>
-                    <strong class="empty-title" id="tituloExames">Ex: 1 arquivo processado</strong>
-                    <p class="card-desc" id="descExames">Ex: exemplo_exame.pdf (OCR Concluído)</p>
-                    <div class="card-footer-links">
-                        <a href="exames.html" class="card-link">Visualizar arquivos e OCR &rarr;</a>
-                    </div>
-                </div>
-
-                <div class="card info-card">
-                    <h3>Documentos</h3>
-                    <strong class="empty-title" id="tituloDocumentos">Ex: 1 documento arquivado</strong>
-                    <p class="card-desc" id="descDocumentos">Ex: Comprovante de Atendimento Geral</p>
-                    <div class="card-footer-links">
-                        <a href="documentos.html" class="card-link">Abrir documentos &rarr;</a>
-                    </div>
-                </div>
-            </div>
-
-            <section class="card auth-banner">
-                <div class="auth-banner-left">
-                    <div class="shield-box">&#10003;</div>
+            <section class="card" style="margin-bottom: 24px;">
+                <div class="card-header-between">
                     <div>
-                        <h3>Controle de consentimento e acesso</h3>
-                        <strong id="statusAutorizacao">Ex: Profissional Exemplo (CRM 00000-UF)</strong>
-                        <p>Autorize ou revogue quais profissionais podem consultar suas receitas e documentos.</p>
+                        <span class="badge-pill">Status Atual na Farmácia</span>
+                        <h2 id="campoStatusFarmacia" style="margin-top: 10px;">Disponível para retirada</h2>
+                        <p class="card-desc">Acompanhe em tempo real a liberação dos medicamentos prescritos pelo seu médico.</p>
                     </div>
+                    <a href="medicamentos.html" class="btn-outline-sm">Ver detalhes na farmácia</a>
                 </div>
-                <a href="prontuario.html" class="btn-outline-sm">Gerenciar autorizações</a>
+            </section>
+
+            <section class="form-grid-2" style="margin-bottom: 24px;">
+                <div class="card">
+                    <div class="card-header-between">
+                        <span class="badge-pill">Medicamentos</span>
+                        <a href="medicamentos.html" class="card-link">Abrir &rarr;</a>
+                    </div>
+                    <h2 id="tituloMedicamentos" style="margin-top: 12px;">1 item prescrito</h2>
+                    <p id="descMedicamentos" class="card-desc">Consulte dosagens, horários, orientações e situação de retirada na farmácia.</p>
+                </div>
+
+                <div class="card">
+                    <div class="card-header-between">
+                        <span class="badge-pill">Exames e OCR</span>
+                        <a href="exames.html" class="card-link">Abrir &rarr;</a>
+                    </div>
+                    <h2 id="tituloExames" style="margin-top: 12px;">1 arquivo processado</h2>
+                    <p id="descExames" class="card-desc">Envie receitas ou exames digitalizados para leitura automática via OCR.</p>
+                </div>
+
+                <div class="card">
+                    <div class="card-header-between">
+                        <span class="badge-pill">Documentos e Atestados</span>
+                        <a href="documentos.html" class="card-link">Abrir &rarr;</a>
+                    </div>
+                    <h2 id="tituloDocumentos" style="margin-top: 12px;">1 documento arquivado</h2>
+                    <p id="descDocumentos" class="card-desc">Acesse, envie e imprima seus atestados médicos e comprovantes de atendimento.</p>
+                </div>
+
+                <div class="card">
+                    <div class="card-header-between">
+                        <span class="badge-pill">Privacidade e Acesso</span>
+                        <a href="prontuario.html" class="card-link">Gerenciar &rarr;</a>
+                    </div>
+                    <h2 style="margin-top: 12px;">Profissionais Autorizados</h2>
+                    <p id="statusAutorizacao" class="card-desc">Dr. Rafael Mendes (CRM 123456-PE)</p>
+                </div>
+            </section>
+
+            <section class="card">
+                <h2 class="section-heading">Ações Rápidas do Paciente</h2>
+                <p class="card-desc">Atalhos diretos para as principais funções da sua conta.</p>
+                <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px;">
+                    <a href="prontuario.html" class="btn-outline-sm">Consultar Meu Prontuário</a>
+                    <a href="medicamentos.html" class="btn-outline-sm">Conferir Receitas e Farmácia</a>
+                    <a href="exames.html" class="btn-outline-sm">Enviar Novo Exame (OCR)</a>
+                    <a href="documentos.html" class="btn-outline-sm">Emitir Atestado Médico</a>
+                    <a href="ajuda.html" class="btn-outline-sm">Central de Ajuda</a>
+                </div>
             </section>
         </main>
     </div>

@@ -1,0 +1,164 @@
+﻿<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Veris Saúde - Painel do Administrador</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%278%27 fill=%27%2310b981%27/%3E%3Cpolygon points=%2716,6 25,11 25,21 16,26 7,21 7,11%27 fill=%27none%27 stroke=%27%23042117%27 stroke-width=%272.5%27/%3E%3C/svg%3E">
+</head>
+<body class="dashboard-body">
+
+    <aside class="sidebar">
+        <div>
+            <div class="brand-header sidebar-brand">
+                <div class="logo-box">
+                    <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none">
+                        <polygon points="12 2 21 7 21 17 12 22 3 17 3 7 12 2"></polygon>
+                    </svg>
+                </div>
+                <span class="brand-name">Veris<br>Saúde</span>
+            </div>
+
+            <p class="sidebar-section-title">PAINEL ADMINISTRADOR</p>
+            <nav class="sidebar-nav">
+                <a href="admin.html" class="nav-item active"><span>Visão Geral (Admin)</span></a>
+                <a href="dashboard.html" class="nav-item"><span>Ver Aba do Paciente</span></a>
+                <a href="medico.html" class="nav-item"><span>Ver Aba do Médico</span></a>
+                <a href="rh.html" class="nav-item"><span>Ver Aba do RH</span></a>
+                <a href="cadastro.html" class="nav-item"><span>Cadastro de Contas</span></a>
+            </nav>
+        </div>
+
+        <div class="sidebar-bottom">
+            <div class="help-card">
+                <strong>Modo Administrador</strong>
+                <p>Use o menu ou a barra flutuante inferior para alternar entre qualquer perfil do sistema.</p>
+                <a href="ajuda.html" class="card-link">Central de ajuda &rarr;</a>
+            </div>
+
+            <div class="account-links">
+                <a href="suporte.html" class="nav-item"><span>Suporte</span></a>
+                <a href="termos.html" class="nav-item"><span>Termos de uso</span></a>
+                <a href="index.html" class="nav-item" onclick="sairDoAdmin()"><span>Sair da conta</span></a>
+            </div>
+        </div>
+    </aside>
+
+    <div class="main-wrapper">
+        <header class="topbar">
+            <div class="breadcrumb">
+                <span>Administração</span>
+                <span class="sep">&rsaquo;</span>
+                <strong>Painel Geral (A3BRUNO)</strong>
+            </div>
+
+            <div class="topbar-right">
+                <button type="button" class="btn-theme-header" onclick="alternarTema()">
+                    <span id="themeText">Tema escuro</span>
+                </button>
+                <span class="vertical-sep"></span>
+                <div class="user-menu">
+                    <div class="avatar-circle">A</div>
+                    <span>Admin · A3BRUNO</span>
+                </div>
+            </div>
+        </header>
+
+        <main class="dashboard-content">
+            <div class="welcome-row">
+                <div>
+                    <span class="badge-pill">Acesso Total · A3BRUNO</span>
+                    <h1 style="margin-top: 8px;">Painel do Administrador</h1>
+                    <p class="subtitle">Visualize e navegue livremente por todas as áreas da Veris Saúde (Paciente, Médico e RH).</p>
+                </div>
+                <a href="dashboard.html" class="btn-primary">Abrir Aba do Paciente</a>
+            </div>
+
+            <p id="notificacaoRota" class="route-banner hidden"></p>
+
+            <section class="admin-stats-grid" style="margin-bottom: 24px;">
+                <div class="card">
+                    <span class="card-desc">Contas cadastradas</span>
+                    <h2 id="adminTotalUsuarios" style="margin: 8px 0 4px;">0</h2>
+                    <small class="card-desc">Pacientes, médicos e RH ativos</small>
+                </div>
+                <div class="card">
+                    <span class="card-desc">Itens prescritos</span>
+                    <h2 id="adminTotalReceitas" style="margin: 8px 0 4px;">0</h2>
+                    <small class="card-desc">Receitas e status farmácia</small>
+                </div>
+                <div class="card">
+                    <span class="card-desc">Exames via OCR</span>
+                    <h2 id="adminTotalExames" style="margin: 8px 0 4px;">0</h2>
+                    <small class="card-desc">Arquivos processados</small>
+                </div>
+                <div class="card">
+                    <span class="card-desc">Atestados e documentos</span>
+                    <h2 id="adminTotalDocumentos" style="margin: 8px 0 4px;">0</h2>
+                    <small class="card-desc">Registros arquivados</small>
+                </div>
+            </section>
+
+            <section class="form-grid-2" style="margin-bottom: 24px;">
+                <div class="card">
+                    <div class="card-header-between">
+                        <h2 class="section-heading">Aba do Paciente</h2>
+                        <span class="badge-pill">Área do Paciente</span>
+                    </div>
+                    <p class="card-desc" style="margin: 10px 0 16px;">Visualize exatamente como o paciente acompanha prontuário, retirada de medicamentos na farmácia, exames OCR e emissão de atestados.</p>
+                    <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                        <a href="dashboard.html" class="btn-primary">Ver Início do Paciente</a>
+                        <a href="prontuario.html" class="btn-outline-sm">Prontuário</a>
+                        <a href="documentos.html" class="btn-outline-sm">Atestados</a>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header-between">
+                        <h2 class="section-heading">Aba do Médico</h2>
+                        <span class="badge-pill">Área Clínica</span>
+                    </div>
+                    <p class="card-desc" style="margin: 10px 0 16px;">Acesse o portal de prescrições médicas, validação OCR, emissão de atestado médico e atualização de status da farmácia.</p>
+                    <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                        <a href="medico.html" class="btn-primary">Abrir Área do Médico</a>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header-between">
+                        <h2 class="section-heading">Aba do RH e Auditoria</h2>
+                        <span class="badge-pill">Gestão</span>
+                    </div>
+                    <p class="card-desc" style="margin: 10px 0 16px;">Gerencie contas de pacientes e profissionais, consulte o histórico de auditoria e registre novos usuários.</p>
+                    <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                        <a href="rh.html" class="btn-primary">Abrir Painel do RH</a>
+                        <a href="cadastro.html" class="btn-outline-sm">Novo Cadastro</a>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header-between">
+                        <h2 class="section-heading">Suporte e Ajuda</h2>
+                        <span class="badge-pill">Atendimento</span>
+                    </div>
+                    <p class="card-desc" style="margin: 10px 0 16px;">Verifique os fluxos da Central de Ajuda, abertura de chamados de suporte, Termos de Uso e recuperação de senha.</p>
+                    <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                        <a href="ajuda.html" class="btn-outline-sm">Central de Ajuda</a>
+                        <a href="suporte.html" class="btn-outline-sm">Suporte</a>
+                        <a href="recuperar-senha.html" class="btn-outline-sm">Troca de Senha</a>
+                    </div>
+                </div>
+            </section>
+
+            <section class="card">
+                <h2 class="section-heading">Últimos Eventos de Auditoria</h2>
+                <p class="card-desc">Acompanhamento em tempo real das ações realizadas na sessão.</p>
+                <div id="adminUltimosEventos" class="item-list" style="margin-top: 16px; margin-bottom: 0;"></div>
+            </section>
+        </main>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

@@ -1,10 +1,11 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="pt-BR" data-theme="dark">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Prontuário Digital - Painel do RH e Histórico</title>
+    <title>Veris Saúde - Painel do RH</title>
     <link rel="stylesheet" href="style.css">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%278%27 fill=%27%2310b981%27/%3E%3Cpolygon points=%2716,6 25,11 25,21 16,26 7,21 7,11%27 fill=%27none%27 stroke=%27%23042117%27 stroke-width=%272.5%27/%3E%3C/svg%3E">
 </head>
 <body class="dashboard-body">
 
@@ -16,22 +17,17 @@
                         <polygon points="12 2 21 7 21 17 12 22 3 17 3 7 12 2"></polygon>
                     </svg>
                 </div>
-                <span class="brand-name">Prontuário<br>Digital</span>
+                <span class="brand-name">Veris<br>Saúde</span>
             </div>
 
             <p class="sidebar-section-title">ESPAÇO DO RH</p>
             <nav class="sidebar-nav">
-                <a href="rh.html" class="nav-item active"><span>Histórico e Auditoria</span></a>
-                <a href="cadastro.html" class="nav-item"><span>Criar Conta de Usuário</span></a>
+                <a href="rh.html" class="nav-item active"><span>Usuários e Auditoria</span></a>
+                <a href="cadastro.html" class="nav-item"><span>Página de Cadastro</span></a>
             </nav>
         </div>
 
         <div class="sidebar-bottom">
-            <div class="help-card">
-                <strong>Gestão Exclusiva RH</strong>
-                <p>Use a aba "Criar Conta de Usuário" para registrar médicos e pacientes.</p>
-            </div>
-
             <div class="account-links">
                 <a href="ajuda.html" class="nav-item"><span>Central de ajuda</span></a>
                 <a href="suporte.html" class="nav-item"><span>Falar com o suporte</span></a>
@@ -45,19 +41,17 @@
             <div class="breadcrumb">
                 <span>Área do RH</span>
                 <span class="sep">&rsaquo;</span>
-                <strong>Contas Registradas e Histórico de Auditoria</strong>
+                <strong>Gestão de Contas e Auditoria</strong>
             </div>
 
             <div class="topbar-right">
-                <a href="cadastro.html" class="btn-primary" style="padding: 8px 14px; font-size: 13px;">+ Criar Nova Conta</a>
-                <button type="button" class="btn-outline-sm" onclick="solicitarImpressao('relatorio_auditoria_rh', 'aud_geral')">Imprimir Histórico via Rota</button>
                 <button type="button" class="btn-theme-header" onclick="alternarTema()">
                     <span id="themeText">Tema escuro</span>
                 </button>
                 <span class="vertical-sep"></span>
                 <div class="user-menu">
-                    <div class="avatar-circle">RH</div>
-                    <span>Ex: Operador do RH (Matrícula: RH-001)</span>
+                    <div class="avatar-circle">R</div>
+                    <span>Equipe de RH</span>
                 </div>
             </div>
         </header>
@@ -65,38 +59,105 @@
         <main class="dashboard-content">
             <div class="welcome-row">
                 <div>
-                    <h1>Painel de Controle do RH e Histórico</h1>
-                    <p class="subtitle">Acompanhe todas as contas criadas pelo RH e audite o histórico de eventos do sistema.</p>
+                    <h1>Gestão de Usuários e Auditoria</h1>
+                    <p class="subtitle">Cadastre pacientes, médicos e novos membros da equipe de RH, além de acompanhar o histórico de auditoria.</p>
                 </div>
-                <span class="badge-pill">Acesso Administrativo</span>
+                <button type="button" class="btn-outline-sm" onclick="carregarHistoricoAuditoriaRota()">
+                    Atualizar Auditoria
+                </button>
             </div>
 
+            <p id="erroRH" class="error-banner hidden"></p>
             <p id="notificacaoRota" class="route-banner hidden"></p>
 
             <section class="card" style="margin-bottom: 24px;">
-                <div class="card-header-between">
-                    <h2 class="section-heading" style="margin-bottom: 0;">Contas Criadas pelo RH (Tabelas usuarios / medicos)</h2>
-                    <a href="cadastro.html" class="card-link">Cadastrar nova pessoa &rarr;</a>
-                </div>
+                <h2 class="section-heading">Cadastrar Novo Usuário</h2>
+                <form id="formRhUsuario" onsubmit="registrarUsuarioPeloRH(event)" novalidate>
+                    <div class="form-group">
+                        <label>Perfil da conta</label>
+                        <input type="hidden" id="rhTipoUsuario" value="paciente">
+                        <div class="profile-selector" role="group" aria-label="Selecionar perfil do usuário">
+                            <button type="button" id="rhBtnPaciente" class="profile-option active" onclick="selecionarPerfilRH('paciente')" aria-pressed="true">
+                                <strong>Paciente</strong>
+                                <span>Conta comum</span>
+                            </button>
+                            <button type="button" id="rhBtnMedico" class="profile-option" onclick="selecionarPerfilRH('medico')" aria-pressed="false">
+                                <strong>Médico</strong>
+                                <span>Com CRM e especialidade</span>
+                            </button>
+                            <button type="button" id="rhBtnRH" class="profile-option" onclick="selecionarPerfilRH('rh')" aria-pressed="false">
+                                <strong>Usuário RH</strong>
+                                <span>Gestão de contas</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="form-grid-3">
+                        <div class="form-group">
+                            <label for="rhNome">Nome completo</label>
+                            <input type="text" id="rhNome" placeholder="Ex: Carlos Eduardo" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="rhEmail">E-mail</label>
+                            <input type="email" id="rhEmail" placeholder="Ex: carlos@clinica.com" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="rhSenha">Senha inicial</label>
+                            <input type="password" id="rhSenha" placeholder="Mínimo 8 caracteres" required>
+                        </div>
+                    </div>
+
+                    <div id="rhCamposMedico" class="hidden">
+                        <div class="form-grid-3">
+                            <div class="form-group">
+                                <label for="rhCrm">CRM</label>
+                                <input type="text" id="rhCrm" placeholder="Ex: 123456">
+                            </div>
+                            <div class="form-group">
+                                <label for="rhUfCrm">UF do CRM</label>
+                                <input type="text" id="rhUfCrm" placeholder="Ex: PE" maxlength="2">
+                            </div>
+                            <div class="form-group">
+                                <label for="rhEspecialidade">Especialidade</label>
+                                <input type="text" id="rhEspecialidade" placeholder="Ex: Clínica Geral">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="rhCamposRH" class="hidden">
+                        <div class="form-grid-2">
+                            <div class="form-group">
+                                <label for="rhMatricula">Matrícula RH</label>
+                                <input type="text" id="rhMatricula" placeholder="Ex: RH-002">
+                            </div>
+                            <div class="form-group">
+                                <label for="rhSetor">Setor</label>
+                                <input type="text" id="rhSetor" placeholder="Ex: Administração / RH">
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn-primary">Cadastrar Usuário</button>
+                </form>
+            </section>
+
+            <section class="card" style="margin-bottom: 24px;">
+                <h2 class="section-heading">Usuários Cadastrados</h2>
+                <p class="card-desc">Pacientes, médicos e membros do RH ativos no sistema.</p>
                 <div id="listaUsuariosRH" class="item-list" style="margin-top: 16px; margin-bottom: 0;"></div>
             </section>
 
             <section class="card">
-                <div class="card-header-between">
-                    <h2 class="section-heading" style="margin-bottom: 0;">Histórico Completo do Sistema (Tabela auditoria)</h2>
-                    <button type="button" class="btn-outline-sm" onclick="carregarHistoricoAuditoriaRota()">Sincronizar Rota de Histórico</button>
-                </div>
-                <p class="card-desc" style="margin-top: 8px;">Rastreabilidade de contas criadas pelo RH, prescrições, envios de documentos e permissões.</p>
-
-                <div class="table-wrapper">
+                <h2 class="section-heading">Histórico de Auditoria</h2>
+                <div class="table-wrapper" style="margin-top: 16px;">
                     <table class="data-table">
                         <thead>
                             <tr>
-                                <th>ID Evento</th>
-                                <th>Usuário ID</th>
-                                <th>Ação Realizada</th>
-                                <th>Entidade / ID Afetado</th>
-                                <th>Data e Hora</th>
+                                <th>ID</th>
+                                <th>Usuário</th>
+                                <th>Ação</th>
+                                <th>Entidade</th>
+                                <th>Data / Hora</th>
                                 <th>Detalhes</th>
                             </tr>
                         </thead>
