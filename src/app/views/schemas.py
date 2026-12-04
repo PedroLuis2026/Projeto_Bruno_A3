@@ -1,7 +1,35 @@
 from marshmallow import EXCLUDE, ValidationError, fields, pre_load, validate
 
 from .. import ma
-from ..models import DadosMedico, Emails, Historico, Medico, Rh, User
+from ..models import (
+    AceiteTermo,
+    AutorizacaoAcesso,
+    ChamadoSuporte,
+    DadosFarmacia,
+    DadosMedico,
+    Documents,
+    Emails,
+    Exame,
+    Farmacia,
+    FichaMedica,
+    Historico,
+    Medicamentos,
+    Medico,
+    PacienteAlergia,
+    PacienteDiagnostico,
+    ProcessamentoOcr,
+    Receita,
+    ReceitaItens,
+    Rh,
+    User,
+)
+
+STATUS_FARMACIA_VALIDOS = (
+    "Aguardando separação",
+    "Em separação na farmácia",
+    "Disponível para retirada",
+    "Entregue ao paciente",
+)
 
 
 def _normalize_user_payload(data):
@@ -22,6 +50,10 @@ def _normalize_user_payload(data):
         }
 
     return dados
+
+
+def _get_user_type(obj):
+    return obj.type.tipo if getattr(obj, "type", None) else None
 
 
 class EmailsSchema(ma.SQLAlchemyAutoSchema):
@@ -49,11 +81,18 @@ class EmailsSchema(ma.SQLAlchemyAutoSchema):
 
 class UserSchema(ma.SQLAlchemyAutoSchema):
     email = ma.Nested(EmailsSchema, required=True)
+    type = fields.Function(_get_user_type, dump_only=True)
 
     class Meta:
         model = User
         ordered = True
-        dump_only = ("id", "created", "atualizado")
+        dump_only = (
+            "id",
+            "created",
+            "atualizado",
+            "desativado_em",
+            "anonimizado_em",
+        )
         load_only = ("password",)
         load_instance = True
         unknown = EXCLUDE
@@ -97,7 +136,7 @@ class DadosMedicoSchema(ma.SQLAlchemyAutoSchema):
     crm = ma.auto_field(
         required=True,
         validate=[
-            validate.Length(min=4, max=6),
+            validate.Length(min=4, max=10),
             validate.Regexp(
                 regex=r"^[0-9]+$",
                 error="Apenas é permitido números.",
@@ -119,7 +158,7 @@ class DadosMedicoSchema(ma.SQLAlchemyAutoSchema):
     especialidade = ma.auto_field(
         required=True,
         validate=[
-            validate.Length(min=2, max=40),
+            validate.Length(min=2, max=60),
             validate.Regexp(
                 regex=r"^[A-Za-zÀ-ÿ\s]+$",
                 error="Apenas é permitido letras maiúsculas e minúsculas.",
@@ -144,11 +183,129 @@ class DadosMedicoSchema(ma.SQLAlchemyAutoSchema):
 class MedicoSchema(ma.SQLAlchemyAutoSchema):
     dados_medico = ma.Nested(DadosMedicoSchema, required=True)
     email = ma.Nested(EmailsSchema, required=True)
+    type = fields.Function(_get_user_type, dump_only=True)
 
     class Meta:
         model = Medico
         ordered = True
-        dump_only = ("id", "created", "atualizado")
+        dump_only = (
+            "id",
+            "created",
+            "atualizado",
+            "desativado_em",
+            "anonimizado_em",
+        )
+        load_only = ("password",)
+        load_instance = True
+        unknown = EXCLUDE
+
+    name = ma.auto_field(
+        required=True,
+        validate=[
+            validate.Length(min=6),
+            validate.Regexp(
+                regex=r"^[a-zA-ZÀ-ÿ\s]+$",
+                error="Apenas é permitido letras maiúsculas e minúsculas.",
+            ),
+        ],
+    )
+
+    password = ma.auto_field(
+        required=True,
+        validate=[
+            validate.Length(min=8),
+            validate.Regexp(
+                regex=r"^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).*$",
+                error="No mínimo deve possuir uma letra maiúscula, uma minúscula e um número.",
+            ),
+        ],
+    )
+
+    status = ma.auto_field(load_default="ativo")
+
+    @pre_load
+    def normalize_payload(self, data, **kwargs):
+        return _normalize_user_payload(data)
+
+
+class DadosFarmaciaSchema(ma.SQLAlchemyAutoSchema):
+    class Meta:
+        model = DadosFarmacia
+        load_instance = True
+        dump_only = ("id",)
+        unknown = EXCLUDE
+
+    crf = ma.auto_field(
+        required=True,
+        validate=[
+            validate.Length(min=4, max=10),
+            validate.Regexp(
+                regex=r"^[0-9]+$",
+                error="Apenas é permitido números no CRF.",
+            ),
+        ],
+    )
+
+    uf_crf = ma.auto_field(
+        required=True,
+        validate=[
+            validate.Length(equal=2),
+            validate.Regexp(
+                regex=r"^[A-Z]{2}$",
+                error="Informe uma UF válida com 2 letras maiúsculas.",
+            ),
+        ],
+    )
+
+    cnpj = ma.auto_field(
+        required=False,
+        allow_none=True,
+        validate=[
+            validate.Length(equal=14),
+            validate.Regexp(
+                regex=r"^[0-9]{14}$",
+                error="O CNPJ deve conter exatamente 14 dígitos numéricos.",
+            ),
+        ],
+    )
+
+    nome_estabelecimento = ma.auto_field(
+        required=True,
+        validate=[validate.Length(min=3, max=120)],
+    )
+
+    @pre_load
+    def normalize_dados_farmacia(self, data, **kwargs):
+        if not isinstance(data, dict):
+            return data
+        dados = dict(data)
+        if isinstance(dados.get("crf"), str):
+            dados["crf"] = dados["crf"].strip()
+        if isinstance(dados.get("uf_crf"), str):
+            dados["uf_crf"] = dados["uf_crf"].strip().upper()
+        if isinstance(dados.get("cnpj"), str):
+            digits = "".join(ch for ch in dados["cnpj"] if ch.isdigit())
+            dados["cnpj"] = digits or None
+        if isinstance(dados.get("nome_estabelecimento"), str):
+            dados["nome_estabelecimento"] = dados["nome_estabelecimento"].strip()
+        return dados
+
+
+class FarmaciaSchema(ma.SQLAlchemyAutoSchema):
+    dados_farmacia = ma.Nested(DadosFarmaciaSchema, required=True)
+    email = ma.Nested(EmailsSchema, required=True)
+    type = fields.Function(_get_user_type, dump_only=True)
+
+    class Meta:
+        model = Farmacia
+        ordered = True
+        dump_only = (
+            "id",
+            "created",
+            "atualizado",
+            "desativado_em",
+            "anonimizado_em",
+        )
         load_only = ("password",)
         load_instance = True
         unknown = EXCLUDE
@@ -184,11 +341,18 @@ class MedicoSchema(ma.SQLAlchemyAutoSchema):
 
 class RhSchema(ma.SQLAlchemyAutoSchema):
     email = ma.Nested(EmailsSchema, required=True)
+    type = fields.Function(_get_user_type, dump_only=True)
 
     class Meta:
         model = Rh
         ordered = True
-        dump_only = ("id", "created", "atualizado")
+        dump_only = (
+            "id",
+            "created",
+            "atualizado",
+            "desativado_em",
+            "anonimizado_em",
+        )
         load_only = ("password",)
         load_instance = True
         unknown = EXCLUDE
@@ -215,11 +379,15 @@ class RhSchema(ma.SQLAlchemyAutoSchema):
         ],
     )
 
+    matricula = ma.auto_field(required=False, allow_none=True)
     status = ma.auto_field(load_default="ativo")
 
     @pre_load
     def normalize_payload(self, data, **kwargs):
-        return _normalize_user_payload(data)
+        dados = _normalize_user_payload(data)
+        if isinstance(dados, dict) and isinstance(dados.get("matricula"), str):
+            dados["matricula"] = dados["matricula"].strip().upper() or None
+        return dados
 
 
 class HistoricoSchema(ma.SQLAlchemyAutoSchema):
@@ -231,7 +399,7 @@ class HistoricoSchema(ma.SQLAlchemyAutoSchema):
         load_instance = True
         include_fk = True
         dump_only = ("id", "data_hora")
-        load_only = ("user_id", "medico_id", "rh_id")
+        load_only = ("user_id", "medico_id", "rh_id", "farmacia_id")
 
     @pre_load
     def author_map(self, data, **kwargs):
@@ -248,37 +416,176 @@ class HistoricoSchema(ma.SQLAlchemyAutoSchema):
         ):
             raise ValidationError("Dados do autor não foram passados corretamente.")
 
-        if user_info["type"] == "rh":
-            dados["rh_id"] = user_info["id"]
-        elif user_info["type"] == "medico":
-            dados["medico_id"] = user_info["id"]
-        elif user_info["type"] == "usuario":
-            dados["user_id"] = user_info["id"]
-        else:
+        role_fk_map = {
+            "rh": "rh_id",
+            "medico": "medico_id",
+            "usuario": "user_id",
+            "farmacia": "farmacia_id",
+        }
+        fk_field = role_fk_map.get(user_info["type"])
+        if not fk_field:
             raise ValidationError("Tipo de autor inválido.")
 
+        dados[fk_field] = user_info["id"]
         return dados
 
     def get_author(self, obj):
-        if obj.rh:
-            return {
-                "id": obj.rh.id,
-                "name": obj.rh.name,
-                "type": obj.rh.type.tipo
-            }
-        if obj.medico:
-            return {
-                "id": obj.medico.id,
-                "name": obj.medico.name,
-                "type": obj.medico.type.tipo,
-            }
-        if obj.user:
-            return {
-                "id": obj.user.id,
-                "name": obj.user.name,
-                "type": obj.user.type.tipo,
-            }
+        for actor in (obj.rh, obj.medico, obj.farmacia, obj.user):
+            if actor:
+                return {
+                    "id": actor.id,
+                    "name": actor.name,
+                    "type": actor.type.tipo,
+                }
         return None
+
+
+class FichaMedicaSchema(ma.SQLAlchemyAutoSchema):
+    class Meta:
+        model = FichaMedica
+        ordered = True
+        load_instance = True
+        include_fk = True
+        exclude = ("cns_hash",)
+        dump_only = ("id", "criado_em", "atualizado_em", "retencao_ate")
+        unknown = EXCLUDE
+
+
+class PacienteDiagnosticoSchema(ma.SQLAlchemyAutoSchema):
+    class Meta:
+        model = PacienteDiagnostico
+        ordered = True
+        load_instance = True
+        include_fk = True
+        dump_only = ("id", "registrado_em", "atualizado_em")
+        unknown = EXCLUDE
+
+
+class PacienteAlergiaSchema(ma.SQLAlchemyAutoSchema):
+    class Meta:
+        model = PacienteAlergia
+        ordered = True
+        load_instance = True
+        include_fk = True
+        dump_only = ("id", "registrado_em", "atualizado_em")
+        unknown = EXCLUDE
+
+
+class AutorizacaoAcessoSchema(ma.SQLAlchemyAutoSchema):
+    class Meta:
+        model = AutorizacaoAcesso
+        ordered = True
+        load_instance = True
+        include_fk = True
+        dump_only = ("id", "concedida_em", "revogada_em")
+        unknown = EXCLUDE
+
+    status = ma.auto_field(
+        load_default="ativa",
+        validate=validate.OneOf(["ativa", "revogada", "expirada"]),
+    )
+
+
+class DocumentsSchema(ma.SQLAlchemyAutoSchema):
+    class Meta:
+        model = Documents
+        ordered = True
+        load_instance = True
+        include_fk = True
+        dump_only = ("id", "data_envio", "retencao_ate")
+        unknown = EXCLUDE
+
+
+class ExameSchema(ma.SQLAlchemyAutoSchema):
+    class Meta:
+        model = Exame
+        ordered = True
+        load_instance = True
+        include_fk = True
+        dump_only = ("id", "enviado_em")
+        unknown = EXCLUDE
+
+
+class ProcessamentoOcrSchema(ma.SQLAlchemyAutoSchema):
+    class Meta:
+        model = ProcessamentoOcr
+        ordered = True
+        load_instance = True
+        include_fk = True
+        dump_only = ("id", "processado_em")
+        unknown = EXCLUDE
+
+
+class MedicamentosSchema(ma.SQLAlchemyAutoSchema):
+    class Meta:
+        model = Medicamentos
+        ordered = True
+        load_instance = True
+        dump_only = ("id",)
+        unknown = EXCLUDE
+
+
+class ReceitaItensSchema(ma.SQLAlchemyAutoSchema):
+    class Meta:
+        model = ReceitaItens
+        ordered = True
+        load_instance = True
+        include_fk = True
+        dump_only = ("id", "status_atualizado_em")
+        unknown = EXCLUDE
+
+    status_farmacia = ma.auto_field(
+        load_default="Aguardando separação",
+        validate=validate.OneOf(STATUS_FARMACIA_VALIDOS),
+    )
+
+
+class ReceitaSchema(ma.SQLAlchemyAutoSchema):
+    receita_itens = ma.Nested(ReceitaItensSchema, many=True, dump_only=True)
+
+    class Meta:
+        model = Receita
+        ordered = True
+        load_instance = True
+        include_fk = True
+        dump_only = ("id", "data_emissao", "data_validade")
+        unknown = EXCLUDE
+
+
+class AceiteTermoSchema(ma.SQLAlchemyAutoSchema):
+    class Meta:
+        model = AceiteTermo
+        ordered = True
+        load_instance = True
+        include_fk = True
+        dump_only = ("id", "aceito_em")
+        unknown = EXCLUDE
+
+
+class ChamadoSuporteSchema(ma.SQLAlchemyAutoSchema):
+    class Meta:
+        model = ChamadoSuporte
+        ordered = True
+        load_instance = True
+        include_fk = True
+        dump_only = ("id", "criado_em", "encerrado_em", "anonimizado_em")
+        unknown = EXCLUDE
+
+    email_contato = fields.Email(required=True)
+    assunto = ma.auto_field(required=True, validate=validate.Length(min=3, max=150))
+    mensagem = ma.auto_field(required=True, validate=validate.Length(min=5, max=2000))
+
+    @pre_load
+    def normalize_chamado(self, data, **kwargs):
+        if not isinstance(data, dict):
+            return data
+        dados = dict(data)
+        for campo in ("email_contato", "assunto", "mensagem"):
+            if isinstance(dados.get(campo), str):
+                dados[campo] = dados[campo].strip()
+        if isinstance(dados.get("email_contato"), str):
+            dados["email_contato"] = dados["email_contato"].lower()
+        return dados
 
 
 class LoginSchema(ma.Schema):
@@ -298,6 +605,8 @@ class LoginSchema(ma.Schema):
         required=True,
         error_messages={"required": "Senha obrigatória."},
     )
+
+    manter_conectado = fields.Bool(load_default=False)
 
     @pre_load
     def normalize_login(self, data, **kwargs):

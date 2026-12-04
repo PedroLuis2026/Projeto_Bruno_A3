@@ -1,5 +1,54 @@
 from .base import db
-from .models import User, Documents, Historico, Medicamentos, Medico, Receita, ReceitaItens, DadosMedico, Rh, Types, Emails
+from .crypto import EncryptedText, gerar_hash_sensivel
+from .models import (
+    AceiteTermo,
+    AutorizacaoAcesso,
+    ChamadoSuporte,
+    DadosFarmacia,
+    DadosMedico,
+    Documents,
+    Emails,
+    Exame,
+    Farmacia,
+    FichaMedica,
+    Historico,
+    Medicamentos,
+    Medico,
+    PacienteAlergia,
+    PacienteDiagnostico,
+    ProcessamentoOcr,
+    Receita,
+    ReceitaItens,
+    Rh,
+    SessaoToken,
+    Types,
+    User,
+)
 
-
-__all__ = ["db", "User", "Documents", "Historico", "Medicamentos", "Medico", "Receita", "ReceitaItens", "DadosMedico", "Rh", "Types", "Emails"]
+__all__ = [
+    "db",
+    "EncryptedText",
+    "gerar_hash_sensivel",
+    "User",
+    "Medico",
+    "DadosMedico",
+    "Farmacia",
+    "DadosFarmacia",
+    "Rh",
+    "Types",
+    "Emails",
+    "FichaMedica",
+    "PacienteDiagnostico",
+    "PacienteAlergia",
+    "AutorizacaoAcesso",
+    "Documents",
+    "Exame",
+    "ProcessamentoOcr",
+    "Historico",
+    "AceiteTermo",
+    "SessaoToken",
+    "ChamadoSuporte",
+    "Medicamentos",
+    "Receita",
+    "ReceitaItens",
+]

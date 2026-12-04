@@ -1,18 +1,20 @@
 import os
+from http import HTTPStatus
 
+import sqlalchemy as sa
 from dotenv import load_dotenv
 from flask import Flask, json
 from flask_bcrypt import Bcrypt
 from flask_cors import CORS
 from flask_jwt_extended import JWTManager
-from flask_marshmallow import Marshmallow
 from flask_limiter import Limiter
-from .models import db
 from flask_limiter.util import get_remote_address
-from flask_migrate import Migrate
-from http import HTTPStatus
-from werkzeug.exceptions import HTTPException 
 from flask_mail import Mail
+from flask_marshmallow import Marshmallow
+from flask_migrate import Migrate
+from werkzeug.exceptions import HTTPException
+
+from .models import db
 
 cors = CORS()
 bcrypt = Bcrypt()
@@ -28,18 +30,29 @@ def create_app(environment=os.environ["ENVIRONMENT"]):
     app = Flask(__name__)   
     app.config.from_object(f"app.config.{environment.title()}Config")
 
+    os.makedirs(app.config["UPLOAD_FOLDER"], exist_ok=True)
+    
+    db.init_app(app)
     cors.init_app(app)
     bcrypt.init_app(app)
     mail.init_app(app)
-    db.init_app(app)
     ma.init_app(app)
     jwt.init_app(app)
     limiter.init_app(app)
     migrate.init_app(app, db)
 
-    from .routes.auth import app as auth_bp
+    from .routes import auth, documentos, medicos, receitas, rh, suporte, users
 
-    app.register_blueprint(auth_bp)
+    for bp in (
+        auth.app,
+        users.app,
+        medicos.app,
+        receitas.app,
+        documentos.app,
+        rh.app,
+        suporte.app,
+    ):
+        app.register_blueprint(bp)
 
     @app.errorhandler(429)
     def handle_excess_requests(e):
