@@ -43,6 +43,11 @@ def _sincronizar_validade_receita(receita: Receita) -> bool:
 
 def _serialize_receita(receita: Receita) -> dict:
     data = ReceitaSchema().dump(receita)
+    pac = receita.paciente
+    # LGPD (minimização): expõe apenas id e nome do paciente para conferência na dispensação
+    data["paciente"] = (
+        {"id": pac.id, "name": pac.name} if pac else None
+    )
     med = receita.medico
     dm = med.dados_medico if med else None
     data["medico_prescritor"] = (

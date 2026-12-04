@@ -41,7 +41,16 @@ def create_app(environment=os.environ["ENVIRONMENT"]):
     limiter.init_app(app)
     migrate.init_app(app, db)
 
-    from .routes import auth, documentos, medicos, receitas, rh, suporte, users
+    from .controllers import (
+        auth,
+        documentos,
+        impressao,
+        medicos,
+        receitas,
+        rh,
+        suporte,
+        users,
+    )
 
     for bp in (
         auth.app,
@@ -49,6 +58,7 @@ def create_app(environment=os.environ["ENVIRONMENT"]):
         medicos.app,
         receitas.app,
         documentos.app,
+        impressao.app,
         rh.app,
         suporte.app,
     ):

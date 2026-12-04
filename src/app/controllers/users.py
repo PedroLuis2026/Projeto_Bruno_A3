@@ -264,7 +264,11 @@ def buscar_profissionais():
         if uf:
             stmt = stmt.where(DadosMedico.uf_crm == uf)
         if termo:
-            stmt = stmt.where(Medico.name.ilike(f"%{termo}%"))
+            termo_digitos = "".join(ch for ch in termo if ch.isdigit())
+            filtros_q = [Medico.name.ilike(f"%{termo}%")]
+            if termo_digitos:
+                filtros_q.append(DadosMedico.crm.ilike(f"%{termo_digitos}%"))
+            stmt = stmt.where(sa.or_(*filtros_q))
 
         for med in db.session.execute(stmt.limit(50)).scalars().all():
             dm = med.dados_medico
@@ -294,12 +298,14 @@ def buscar_profissionais():
         if uf:
             stmt = stmt.where(DadosFarmacia.uf_crf == uf)
         if termo:
-            stmt = stmt.where(
-                sa.or_(
-                    Farmacia.name.ilike(f"%{termo}%"),
-                    DadosFarmacia.nome_estabelecimento.ilike(f"%{termo}%"),
-                )
-            )
+            termo_digitos = "".join(ch for ch in termo if ch.isdigit())
+            filtros_q = [
+                Farmacia.name.ilike(f"%{termo}%"),
+                DadosFarmacia.nome_estabelecimento.ilike(f"%{termo}%"),
+            ]
+            if termo_digitos:
+                filtros_q.append(DadosFarmacia.crf.ilike(f"%{termo_digitos}%"))
+            stmt = stmt.where(sa.or_(*filtros_q))
 
         for farm in db.session.execute(stmt.limit(50)).scalars().all():
             df = farm.dados_farmacia

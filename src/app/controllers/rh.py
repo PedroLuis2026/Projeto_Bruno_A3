@@ -1,12 +1,22 @@
 import datetime
+import os
 from http import HTTPStatus
 
+import click
 import sqlalchemy as sa
-from flask import Blueprint, abort, request
+from flask import Blueprint, abort, current_app, request
 from flask_jwt_extended import get_jwt_identity, jwt_required
 
 from ..models import Farmacia, Historico, Medico, Rh, SessaoToken, User, db
-from ..services import adicionar_historico, require_roles
+from ..services import (
+    DEFAULT_DEV_RH_EMAIL,
+    DEFAULT_DEV_RH_MATRICULA,
+    DEFAULT_DEV_RH_PASSWORD,
+    adicionar_historico,
+    criar_ou_garantir_rh_padrao,
+    inicializar_ambiente_desenvolvimento,
+    require_roles,
+)
 from ..views import (
     FarmaciaSchema,
     HistoricoSchema,
@@ -25,6 +35,76 @@ CONTA_MODEL_MAP = {
 }
 
 CATEGORIAS_AUDITORIA_RH = ("administrativo", "seguranca")
+
+
+@app.before_app_request
+def _garantir_rh_padrao_em_desenvolvimento():
+    """Em modo development, garante perfis base e conta RH padrão no primeiro request."""
+    if os.environ.get("ENVIRONMENT", "").strip().lower() != "development":
+        return
+    if current_app.config.get("TESTING", False):
+        return
+    if current_app.extensions.get("dev_rh_bootstrapped"):
+        return
+
+    try:
+        inicializar_ambiente_desenvolvimento()
+        current_app.extensions["dev_rh_bootstrapped"] = True
+    except Exception:
+        db.session.rollback()
+
+
+@app.cli.command("init-dev")
+@click.option(
+    "--empresa",
+    default=None,
+    help="Nome da empresa para compor o nome da conta RH padrão (ex: 'Clinica Vida').",
+)
+@click.option(
+    "--name",
+    default=None,
+    help="Nome completo do operador RH padrão (sobrescreve --empresa).",
+)
+@click.option(
+    "--email",
+    default=None,
+    help=f"E-mail do RH padrão (padrão: {DEFAULT_DEV_RH_EMAIL}).",
+)
+@click.option(
+    "--password",
+    default=None,
+    help=f"Senha do RH padrão (padrão em dev: {DEFAULT_DEV_RH_PASSWORD}).",
+)
+@click.option(
+    "--matricula",
+    default=None,
+    help=f"Matrícula única do RH padrão (padrão: {DEFAULT_DEV_RH_MATRICULA}).",
+)
+def cli_init_dev(empresa, name, email, password, matricula):
+    """Cria os 4 perfis base e a conta padrão do RH da empresa para gestão de credenciais."""
+    try:
+        rh_user, criado = criar_ou_garantir_rh_padrao(
+            name=name,
+            email=email,
+            password=password,
+            matricula=matricula,
+            empresa=empresa,
+        )
+    except ValueError as err:
+        raise click.ClickException(str(err))
+
+    status_msg = "criada com sucesso" if criado else "já existia (mantida sem alterações)"
+    click.echo(f"Conta RH padrão {status_msg}:")
+    click.echo(f"  ID:        {rh_user.id}")
+    click.echo(f"  Nome:      {rh_user.name}")
+    click.echo(f"  E-mail:    {rh_user.email.email_name}")
+    click.echo(f"  Matrícula: {rh_user.matricula or '-'}")
+    if criado:
+        senha_info = password or os.getenv("DEV_RH_PASSWORD", DEFAULT_DEV_RH_PASSWORD)
+        click.echo(f"  Senha:     {senha_info}")
+        click.echo(
+            "  Dica: faça login com esta conta no portal para cadastrar pacientes, médicos, farmácias e outros operadores RH."
+        )
 
 
 @app.route("/contas", methods=["GET"])

@@ -1,3 +1,13 @@
+from .bootstrap import (
+    DEFAULT_DEV_RH_EMAIL,
+    DEFAULT_DEV_RH_MATRICULA,
+    DEFAULT_DEV_RH_NAME,
+    DEFAULT_DEV_RH_PASSWORD,
+    PERFIS_PADRAO,
+    criar_ou_garantir_rh_padrao,
+    garantir_perfis_padrao,
+    inicializar_ambiente_desenvolvimento,
+)
 from .pdf_generator import (
     gerar_pdf_auditoria_rh,
     gerar_pdf_exame_ocr,
@@ -21,6 +31,14 @@ from .utils import (
 )
 
 __all__ = [
+    "PERFIS_PADRAO",
+    "DEFAULT_DEV_RH_NAME",
+    "DEFAULT_DEV_RH_EMAIL",
+    "DEFAULT_DEV_RH_PASSWORD",
+    "DEFAULT_DEV_RH_MATRICULA",
+    "garantir_perfis_padrao",
+    "criar_ou_garantir_rh_padrao",
+    "inicializar_ambiente_desenvolvimento",
     "parse_int_positivo",
     "parse_iso_datetime_naive",
     "require_roles",

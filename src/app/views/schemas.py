@@ -492,6 +492,7 @@ class DocumentsSchema(ma.SQLAlchemyAutoSchema):
         ordered = True
         load_instance = True
         include_fk = True
+        exclude = ("path_arquivo", "prefix")
         dump_only = ("id", "data_envio", "retencao_ate")
         unknown = EXCLUDE
 
